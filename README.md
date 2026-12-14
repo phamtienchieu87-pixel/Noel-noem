@@ -60,7 +60,9 @@ Không gửi token Cloudflare trong chat hoặc commit vào Git. Wrangler tự d
 
 Workflow `.github/workflows/deploy-pages.yml` chạy khi push lên `main`, hoặc bấm **Run workflow** trong tab Actions của GitHub. Nó cài thư viện, chạy kiểm thử frontend và cả hai API, đóng gói, áp dụng các migration D1 còn thiếu rồi deploy lên **noel-19i.pages.dev**. Các lần chạy được xếp thứ tự để bản cũ không ghi đè bản mới.
 
-Thiết lập một lần: thêm repository secret **CLOUDFLARE_API_TOKEN** tại **GitHub → Noel-noem → Settings → Secrets and variables → Actions**. Token cần quyền **Account / Cloudflare Pages / Edit** và **Account / D1 / Edit**, giới hạn trong đúng tài khoản Cloudflare chứa dự án. Account ID đã được cấu hình trong workflow; không cần thêm secret cho nó. Không dùng token đăng nhập OAuth của Wrangler làm token CI. Khi secret chưa được thiết lập, bước deploy sẽ báo lỗi rõ ràng và website hiện tại vẫn hoạt động.
+Repository secret **CLOUDFLARE_API_TOKEN** đã được thiết lập cho tự deploy. Sau khi sửa code, chỉ cần push lên `main`; theo dõi kết quả tại [GitHub Actions](https://github.com/phamtienchieu87-pixel/Noel-noem/actions/workflows/deploy-pages.yml).
+
+Khi cần thay hoặc thu hồi quyền, quản lý token **Noel GitHub Actions** trên Cloudflare và cập nhật secret tại **GitHub → Noel-noem → Settings → Secrets and variables → Actions**. Token có quyền **Account / Cloudflare Pages / Edit** và **Account / D1 / Edit**, giới hạn trong tài khoản Cloudflare chứa dự án. Account ID đã được cấu hình trong workflow; không cần thêm secret cho nó. Không dùng token đăng nhập OAuth của Wrangler làm token CI. Nếu thiếu hoặc thu hồi token, bước deploy sẽ báo lỗi và website đang chạy vẫn được giữ nguyên.
 
 Có thể deploy thủ công bằng `npm run deploy:pages`; lệnh tự đóng gói vào `dist-pages` trước khi xuất bản. Cấu hình Workers cũ tại `wrangler.jsonc` và lệnh `npm run deploy:cloudflare` vẫn được giữ, nhưng không cập nhật địa chỉ Pages phía trên.
 
