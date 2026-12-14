@@ -2,7 +2,7 @@
 
 Giao diện HTML/Three.js và API Python FastAPI. Hướng dẫn dưới đây dùng **PowerShell trên Windows**; chạy các lệnh tại thư mục gốc dự án, nơi có `frontend`, `backend` và file README này.
 
-Website công khai: **[noel-noem.phamtienchieu87.workers.dev](https://noel-noem.phamtienchieu87.workers.dev)**. Web/API chạy trên Cloudflare Workers, lời chúc lưu trong Cloudflare D1; không cần giữ máy cá nhân bật.
+Website công khai: **[noel.phamtienchieu87.workers.dev](https://noel.phamtienchieu87.workers.dev)**. Web/API chạy trên Cloudflare Workers, lời chúc lưu trong Cloudflare D1; không cần giữ máy cá nhân bật.
 
 ## Vào thị trấn và gửi lời chúc
 
@@ -47,7 +47,7 @@ Repo chính thức: [phamtienchieu87-pixel/Noel-noem](https://github.com/phamtie
 
 Bản Cloudflare phục vụ cả giao diện và API tại cùng địa chỉ HTTPS, không cần máy cá nhân hoặc Docker chạy. `cloudflare/worker.js` xử lý API và phục vụ thư mục `frontend`; `cloudflare/api.js` dùng D1 để lưu cây và lời chúc. Python/FastAPI vẫn dùng được khi chạy local.
 
-Cấu hình tại `wrangler.jsonc`, tên Worker và cơ sở dữ liệu là `noel-noem`, binding D1 là `DB`. Giao diện không có bước build riêng. Sau khi clone repo:
+Cấu hình tại `wrangler.jsonc`, tên Worker là `noel`, cơ sở dữ liệu vẫn là `noel-noem`, binding D1 là `DB`. Giao diện không có bước build riêng. Sau khi clone repo:
 
 ```powershell
 npm ci

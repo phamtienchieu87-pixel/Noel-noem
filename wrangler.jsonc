@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "noel-noem",
+  "name": "noel",
   "main": "cloudflare/worker.js",
   "compatibility_date": "2026-12-14",
   "workers_dev": true,
