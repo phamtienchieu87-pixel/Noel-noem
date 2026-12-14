@@ -6,7 +6,9 @@
     "test": "node --test frontend/tests/*.test.mjs",
     "dev:cloudflare": "wrangler dev",
     "deploy:cloudflare": "wrangler deploy",
-    "db:migrate": "wrangler d1 migrations apply DB --remote"
+    "db:migrate": "wrangler d1 migrations apply DB --remote",
+    "build:pages": "node cloudflare/build-pages.mjs",
+    "deploy:pages": "npm run build:pages && wrangler pages deploy --cwd cloudflare/pages --project-name noel --branch main"
   },
   "devDependencies": {
     "jsdom": "26.1.0",

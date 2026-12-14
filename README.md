@@ -2,7 +2,7 @@
 
 Giao diện HTML/Three.js và API Python FastAPI. Hướng dẫn dưới đây dùng **PowerShell trên Windows**; chạy các lệnh tại thư mục gốc dự án, nơi có `frontend`, `backend` và file README này.
 
-Website công khai: **[noel.phamtienchieu87.workers.dev](https://noel.phamtienchieu87.workers.dev)**. Web/API chạy trên Cloudflare Workers, lời chúc lưu trong Cloudflare D1; không cần giữ máy cá nhân bật.
+Website công khai: **[noel-19i.pages.dev](https://noel-19i.pages.dev)**. Web/API chạy trên Cloudflare Pages Functions, lời chúc lưu trong Cloudflare D1; không cần giữ máy cá nhân bật.
 
 ## Vào thị trấn và gửi lời chúc
 
@@ -41,24 +41,24 @@ Frontend cần Internet để tải Three.js, Tailwind và font chữ qua CDN.
 
 ## Bản đóng gói để deploy
 
-### Cloudflare Workers + D1
+### Cloudflare Pages + D1
 
 Repo chính thức: [phamtienchieu87-pixel/Noel-noem](https://github.com/phamtienchieu87-pixel/Noel-noem).
 
-Bản Cloudflare phục vụ cả giao diện và API tại cùng địa chỉ HTTPS, không cần máy cá nhân hoặc Docker chạy. `cloudflare/worker.js` xử lý API và phục vụ thư mục `frontend`; `cloudflare/api.js` dùng D1 để lưu cây và lời chúc. Python/FastAPI vẫn dùng được khi chạy local.
+Bản Cloudflare phục vụ cả giao diện và API tại cùng địa chỉ HTTPS, không cần máy cá nhân hoặc Docker chạy. `cloudflare/build-pages.mjs` đóng gói giao diện và API thành Pages Functions; `cloudflare/api.js` dùng D1 để lưu cây và lời chúc. Python/FastAPI vẫn dùng được khi chạy local.
 
-Cấu hình tại `wrangler.jsonc`, tên Worker là `noel`, cơ sở dữ liệu vẫn là `noel-noem`, binding D1 là `DB`. Giao diện không có bước build riêng. Sau khi clone repo:
+Cấu hình Pages tại `cloudflare/pages/wrangler.jsonc`, tên dự án là `noel`, địa chỉ do Cloudflare cấp là `noel-19i.pages.dev`. Cơ sở dữ liệu vẫn là `noel-noem`, binding D1 là `DB`, giữ nguyên cây và lời chúc từ bản Workers. Sau khi clone repo:
 
 ```powershell
 npm ci
 npx wrangler login
 npm run db:migrate
-npm run deploy:cloudflare
+npm run deploy:pages
 ```
 
 Không gửi token Cloudflare trong chat hoặc commit vào Git. Wrangler tự dùng phiên đăng nhập trên máy. Cơ sở dữ liệu D1 được giữ qua các lần deploy. Các file SQL đã áp dụng trong `cloudflare/migrations` không được sửa hay xóa; thêm file mới cho thay đổi tiếp theo.
 
-Hiện cập nhật bằng `npm run deploy:cloudflare` sau khi sửa và kiểm tra mã nguồn. Chưa bật tự động deploy khi push GitHub.
+Hiện cập nhật bằng `npm run deploy:pages` sau khi sửa và kiểm tra mã nguồn. Lệnh tự đóng gói vào `dist-pages` trước khi xuất bản. Chưa bật tự động deploy khi push GitHub. Cấu hình Workers cũ tại `wrangler.jsonc` và lệnh `npm run deploy:cloudflare` vẫn được giữ, nhưng không cập nhật địa chỉ Pages phía trên.
 
 Chạy thử Cloudflare local:
 

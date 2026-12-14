@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "noel",
+  "pages_build_output_dir": "../../dist-pages",
+  "compatibility_date": "2026-12-14",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "noel-noem",
+      "database_id": "f3f5f0eb-c4b2-4fcc-bb03-ae3b83f32e89",
+      "migrations_dir": "../migrations"
+    }
+  ]
+}
