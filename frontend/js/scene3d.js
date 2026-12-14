@@ -15,7 +15,7 @@
     import { createTownTreePicker } from './town-tree-pick.js?v=arrival-2';
     import { createCottageBuilder } from './winter-cottages.js?v=town-3';
     import { townPlots, decorateTown, batchTownGeometry, TOWN_RADIUS } from './winter-town.js?v=town-polish';
-    import { TownPlayer } from './town-player.js?v=compact-flight-1';
+    import { TownPlayer } from './town-player.js?v=round-walk-1';
 
     function createBackdropTexture(topHex, midHex, botHex, auroraHex = null) {
       const canvas = document.createElement('canvas');

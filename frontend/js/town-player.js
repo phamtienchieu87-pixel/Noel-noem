@@ -23,7 +23,7 @@ export class TownPlayer {
     this.position = new THREE.Vector3(0, 0, 9);
     this.cameraRay = new THREE.Raycaster();
     this.orbitGround = { lift: 0 }; this.throwAnimation = null;
-    this.keys = new Set(); this.pointers = new Map(); this.lastSave = 0; this.stride = 0;
+    this.keys = new Set(); this.stick = new THREE.Vector2(); this.stickPointer = null; this.lastSave = 0; this.stride = 0;
     this.saved = {}; this.view = null; this.targetName = '';
     try {
       const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
@@ -70,7 +70,15 @@ export class TownPlayer {
     const score = `${this.delivery.delivered.size}/${this.town.homes.length}`;
     this.el('gift-score').textContent = score; this.el('flight-gift-score').textContent = score;
   }
-  releaseInput() { this.keys.clear(); this.pointers.clear(); }
+  releaseStick() {
+    const pointerId = this.stickPointer;
+    this.stickPointer = null; this.stick.set(0, 0);
+    const joystick = this.el('walk-joystick');
+    joystick.classList.remove('is-dragging');
+    this.el('walk-stick-knob').style.transform = '';
+    if (pointerId !== null && joystick.hasPointerCapture(pointerId)) joystick.releasePointerCapture(pointerId);
+  }
+  releaseInput() { this.keys.clear(); this.releaseStick(); }
   bindUI() {
     this.el('town-play-button').addEventListener('click', () => {
       if (!this.profile) return this.openCharacter();
@@ -123,14 +131,30 @@ export class TownPlayer {
     window.addEventListener('keyup', event => { this.keys.delete(event.code); });
     window.addEventListener('blur', () => { this.releaseInput(); this.save(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.releaseInput(); this.save(); } });
-    for (const [id, code] of Object.entries({ 'walk-up': 'KeyW', 'walk-left': 'KeyA', 'walk-down': 'KeyS', 'walk-right': 'KeyD' })) {
-      const button = this.el(id);
-      button.addEventListener('pointerdown', event => {
-        event.preventDefault(); if (!this.walking || this.isDialogOpen()) return;
-        this.pointers.set(event.pointerId, code); button.setPointerCapture(event.pointerId);
-      });
-      for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(type, event => this.pointers.delete(event.pointerId));
-    }
+    const joystick = this.el('walk-joystick');
+    const moveStick = event => {
+      if (event.pointerId !== this.stickPointer) return;
+      const rect = joystick.getBoundingClientRect();
+      const radius = Math.min(rect.width, rect.height) * .3;
+      if (!radius) return;
+      const offset = new THREE.Vector2(event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2);
+      offset.clampLength(0, radius);
+      const amount = offset.length() / radius;
+      // A small dead zone prevents accidental drift; the rim gives full walking speed.
+      this.stick.copy(offset).normalize().multiplyScalar(Math.max(0, (amount - .12) / .88));
+      this.el('walk-stick-knob').style.transform = `translate(${offset.x}px, ${offset.y}px)`;
+    };
+    joystick.addEventListener('pointerdown', event => {
+      if (!this.walking || this.isDialogOpen() || this.treeExperience.isDialogOpen()
+        || this.stickPointer !== null || event.button !== 0) return;
+      event.preventDefault();
+      this.stickPointer = event.pointerId;
+      joystick.setPointerCapture(event.pointerId); joystick.classList.add('is-dragging'); moveStick(event);
+    });
+    joystick.addEventListener('pointermove', moveStick);
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) joystick.addEventListener(type, event => {
+      if (event.pointerId === this.stickPointer) this.releaseStick();
+    });
   }
   openCharacter() {
     this.throwAnimation = null;
@@ -291,15 +315,15 @@ export class TownPlayer {
     if (this.throwAnimation && !paused) this.throwAnimation.time += delta;
     if (this.walking) {
       undoGroundLift(this.camera, this.controls, this.orbitGround);
-      const held = code => this.keys.has(code) || [...this.pointers.values()].includes(code);
-      const forwardInput = Number(held('KeyW') || held('ArrowUp')) - Number(held('KeyS') || held('ArrowDown'));
-      const sideInput = Number(held('KeyD') || held('ArrowRight')) - Number(held('KeyA') || held('ArrowLeft'));
+      const held = code => this.keys.has(code);
+      const forwardInput = Number(held('KeyW') || held('ArrowUp')) - Number(held('KeyS') || held('ArrowDown')) - this.stick.y;
+      const sideInput = Number(held('KeyD') || held('ArrowRight')) - Number(held('KeyA') || held('ArrowLeft')) + this.stick.x;
       const forward = new THREE.Vector3(); this.camera.getWorldDirection(forward); forward.y = 0; forward.normalize();
       const right = forward.clone().cross(new THREE.Vector3(0, 1, 0));
       const direction = forward.multiplyScalar(forwardInput).addScaledVector(right, sideInput);
       const running = held('ShiftLeft') || held('ShiftRight');
       const speed = (running ? 6 : 3.4) * (this.throwAnimation ? .22 : 1);
-      if (direction.lengthSq()) direction.normalize();
+      direction.clampLength(0, 1);
       const previous = this.position.clone();
       for (const axis of ['x', 'z']) {
         const next = this.position.clone(); next[axis] += direction[axis] * speed * delta;

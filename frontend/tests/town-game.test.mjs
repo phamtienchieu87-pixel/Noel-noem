@@ -172,6 +172,43 @@ test('character creation, camera-relative walking, role restrictions and saved p
   second.player.exit(); second.dom.window.close();
 });
 
+test('round joystick supports analog diagonals, clamps speed and releases on cancel, blur and dialogs', () => {
+  const fixture = playerFixture(); fixture.submit('villager');
+  const { player, el, dom } = fixture, joystick = el('walk-joystick');
+  joystick.getBoundingClientRect = () => ({ left: 0, top: 0, width: 112, height: 112 });
+  let captured = null;
+  joystick.setPointerCapture = id => { captured = id; };
+  joystick.hasPointerCapture = id => captured === id;
+  joystick.releasePointerCapture = () => { captured = null; };
+  const pointer = (type, x, y, id = 1) => {
+    const event = new dom.window.Event(type, { bubbles: true, cancelable: true });
+    Object.assign(event, { pointerId: id, clientX: x, clientY: y, button: 0 }); joystick.dispatchEvent(event);
+  };
+  pointer('pointerdown', 57, 56); assert.equal(player.stick.length(), 0);
+  pointer('pointermove', 72, 40);
+  assert(player.stick.x > 0 && player.stick.y < 0 && player.stick.length() < 1);
+  const start = player.position.clone(); player.update(.1, .1);
+  const partialDistance = player.position.distanceTo(start);
+  assert(partialDistance > .05 && partialDistance < .34);
+  pointer('pointermove', 300, -300); assert(Math.abs(player.stick.length() - 1) < 1e-9);
+  pointer('pointerdown', 0, 112, 2); assert.equal(player.stickPointer, 1);
+  const previous = player.position.clone(); player.update(.1, .2);
+  assert(Math.abs(player.position.distanceTo(previous) - .34) < 1e-6);
+  pointer('pointerup', 0, 0, 2); assert.equal(player.stickPointer, 1);
+  for (const release of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur', 'dialog']) {
+    player.releaseInput(); pointer('pointerdown', 56, 0);
+    assert(player.stick.length() > .99);
+    if (release === 'blur') dom.window.dispatchEvent(new dom.window.Event('blur'));
+    else if (release === 'dialog') player.openCharacter();
+    else pointer(release, 56, 0);
+    assert.equal(player.stickPointer, null); assert.equal(player.stick.length(), 0);
+    assert.equal(el('walk-stick-knob').style.transform, ''); assert.equal(captured, null);
+    const stopped = player.position.clone(); player.update(.1, .3);
+    assert(player.position.equals(stopped));
+  }
+  dom.window.close();
+});
+
 test('invalid saved data falls back to a safe spawn and cannot fabricate delivered houses', () => {
   for (const saved of ['{', '5', '[]', JSON.stringify({ position: [999, 0, 999], profile: { role: '__proto__' }, delivered: ['fake'] })]) {
     const fixture = playerFixture(saved);

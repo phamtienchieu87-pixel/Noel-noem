@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/style.css?v=compact-flight-1" />
   <link rel="stylesheet" href="./css/tree-app.css" />
-  <link rel="stylesheet" href="./css/town-game.css?v=compact-flight-1" />
+  <link rel="stylesheet" href="./css/town-game.css?v=round-walk-1" />
   <meta name="api-base" content="" />
   <script type="importmap">
     {
@@ -220,7 +220,10 @@
     <p id="town-feedback" class="town-hud__feedback" role="status" aria-live="polite"></p>
     <div class="town-hud__bottom">
       <div id="walk-pad" class="walk-pad" role="group" aria-label="Di chuyển nhân vật">
-        <button type="button" id="walk-up" aria-label="Đi tới">↑</button><button type="button" id="walk-left" aria-label="Đi sang trái">←</button><button type="button" id="walk-down" aria-label="Đi lùi">↓</button><button type="button" id="walk-right" aria-label="Đi sang phải">→</button>
+        <button type="button" id="walk-joystick" class="walk-stick" aria-label="Di chuyển: kéo cần tròn hoặc dùng phím WASD, mũi tên">
+          <span class="walk-stick__marks" aria-hidden="true"><span>⌃</span><span>›</span><span>⌄</span><span>‹</span></span>
+          <span id="walk-stick-knob" class="walk-stick__knob" aria-hidden="true"></span>
+        </button>
       </div>
       <div class="town-hud__actions">
         <button type="button" id="camera-picker-toggle" class="town-action" aria-expanded="false" aria-controls="camera-panel" hidden>Góc nhìn 3</button>
@@ -261,6 +264,6 @@
     </div>
   </section>
 
-  <script type="module" src="./js/scene3d.js?v=compact-flight-1"></script>
+  <script type="module" src="./js/scene3d.js?v=round-walk-1"></script>
 </body>
 </html>
