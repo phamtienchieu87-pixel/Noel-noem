@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "noel-noem",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-12-15",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./frontend",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "noel-noem",
+      "database_id": "f3f5f0eb-c4b2-4fcc-bb03-ae3b83f32e89",
+      "migrations_dir": "cloudflare/migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}

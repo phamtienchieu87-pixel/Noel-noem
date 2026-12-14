@@ -1,0 +1,238 @@
+.tree-experience, .tree-dialog {
+  --tree-paper: #fbf6ec;
+  --tree-ink: #283e35;
+  --tree-muted: #69705f;
+  --tree-berry: #9f4355;
+  --tree-gold: #b79860;
+  --tree-line: #d9cdb9;
+  --tree-serif: 'Palatino Linotype', Georgia, serif;
+  color: var(--tree-ink);
+}
+.tree-symbols { position: absolute; overflow: hidden; pointer-events: none; }
+.tree-experience[hidden] { display: none; }
+.tree-inline-icon { width: 19px; height: 19px; flex: none; }
+.tree-ornament-icon { display: block; width: 56px; height: 56px; flex: none; }
+
+/* Thanh điều hướng nằm nhẹ trên cảnh đêm. */
+.tree-nav { position: fixed; z-index: 25; top: 23px; left: 34px; right: 34px; display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: none; }
+.tree-nav button { pointer-events: auto; }
+.tree-brand { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; color: #f4ead6; cursor: pointer; text-align: left; }
+.tree-brand__mark { width: 43px; height: 49px; padding: 5px; border: 1px solid #c9ad7359; border-radius: 12px; background: #f6ecd9; }
+.tree-brand > span { font: 400 19px/1.2 var(--tree-serif); text-shadow: 0 2px 10px #0008; }
+.tree-brand small { display: block; color: #c3c7b9; font: 500 7px/1.8 'Inter', sans-serif; letter-spacing: 0.12em; margin-top: 5px; }
+.tree-nav__actions { display: flex; gap: 8px; }
+.tree-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 13px 18px; min-height: 45px; border-radius: 12px; border: 1px solid transparent; font: 600 12px/1.4 'Inter', sans-serif; cursor: pointer; transition: background 160ms, box-shadow 160ms, transform 160ms; }
+.tree-button:hover { transform: translateY(-1px); }
+.tree-button:active { transform: translateY(0); }
+.tree-button:disabled { opacity: 0.55; cursor: wait; transform: none; }
+.tree-button--primary { color: #fff8ed; background: var(--tree-berry); border-color: #91394b; box-shadow: 0 5px 14px #85304419; }
+.tree-button--primary:hover { background: #8c3648; box-shadow: 0 6px 18px #85304426; }
+.tree-button--outline { color: var(--tree-ink); background: #ffffff55; border-color: var(--tree-line); }
+.tree-button--outline:hover { background: #fffdf7; border-color: #b7a789; }
+.tree-button--quiet { color: #56675b; background: transparent; }
+.tree-button--quiet:hover { background: #e8dfce80; }
+.tree-button--full { width: 100%; }
+.tree-nav .tree-button { min-height: 39px; padding: 10px 15px; color: #e8e2d2; background: #10201ed9; border-color: #b8ab8740; backdrop-filter: blur(12px); }
+.tree-nav .tree-button:hover { background: #263d32; }
+
+/* Thiệp chào: chừa phần giữa màn hình cho cây thông. */
+.tree-welcome { position: fixed; z-index: 20; top: 50%; left: 4.5vw; transform: translateY(-50%); width: 366px; max-width: calc(100% - 32px); padding: 34px 30px 25px; border: 1px solid #eee2c9; border-radius: 23px; background: var(--tree-paper); box-shadow: 0 22px 75px #0005; }
+.tree-welcome::before { content: ''; position: absolute; inset: 7px; border: 1px solid #d7c6a76b; border-radius: 17px; pointer-events: none; }
+.tree-postcard-stamp { position: absolute; top: 23px; right: 23px; display: grid; justify-items: center; gap: 3px; width: 57px; padding: 6px 4px; border: 1px dashed #b59a6a; background: #efe7d4; transform: rotate(7deg); }
+.tree-postcard-stamp svg { width: 39px; height: 43px; }
+.tree-postcard-stamp span { color: #8a7756; font-size: 6px; font-weight: 600; letter-spacing: 0.12em; }
+.tree-eyebrow { color: #907a56; font: 600 9px/1.8 'Inter', sans-serif; letter-spacing: 0.12em; margin: 0 0 9px; }
+.tree-welcome > .tree-eyebrow { max-width: 205px; margin-bottom: 29px; padding-right: 20px; font-size: 8px; }
+.tree-welcome h1 { font: 400 clamp(33px, 2.8vw, 42px)/1.14 var(--tree-serif); letter-spacing: -0.04em; margin: 0 0 20px; color: #2c483b; }
+.tree-welcome h1 em { color: var(--tree-berry); font-weight: 400; }
+.tree-welcome__description, .tree-dialog__description { color: var(--tree-muted); font-size: 13px; line-height: 1.8; margin: 0 0 23px; }
+.tree-welcome > .tree-button { width: 100%; justify-content: space-between; padding: 15px 18px; }
+.tree-welcome__footer { display: flex; align-items: center; gap: 11px; border-top: 1px solid #daceb84d; padding-top: 16px; margin-top: 20px; color: #6b725f; font-size: 10px; line-height: 1.75; }
+.tree-welcome__footer svg { width: 36px; height: 36px; flex: none; }
+.tree-small { color: var(--tree-muted); font: 400 11px/1.8 'Inter', sans-serif; margin: 12px 0 0; }
+
+.tree-identity { position: fixed; z-index: 20; top: 111px; left: 35px; max-width: min(390px, calc(100% - 48px)); padding: 18px 23px; background: #10251ee8; border: 1px solid #c8af7c42; border-radius: 17px; box-shadow: 0 10px 35px #0002; backdrop-filter: blur(14px); }
+.tree-identity .tree-eyebrow { color: #bfb08e; font-size: 8px; margin-bottom: 5px; }
+.tree-identity h1 { font: 400 31px/1.25 var(--tree-serif); overflow-wrap: anywhere; color: #f1e4c9; margin: 0 0 9px; }
+.tree-identity > p:last-child { margin: 0; font-size: 11px; color: #c3cebf; display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.tree-owner-badge { color: #e2d1aa; border: 1px solid #b9a7784d; background: #c1a56c14; padding: 4px 8px; border-radius: 6px; font-size: 9px; }
+.tree-dock { position: fixed; z-index: 25; bottom: 23px; left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); border: 1px solid #eee2c9; background: var(--tree-paper); border-radius: 20px; padding: 15px 17px 12px; box-shadow: 0 14px 55px #0005; }
+.tree-countdown { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; padding: 0 4px; }
+.tree-countdown > svg { width: 39px; height: 39px; flex: none; }
+.tree-countdown > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tree-countdown div > span { color: #68715e; font-size: 10px; line-height: 1.5; }
+.tree-countdown strong { color: #405942; font-size: 15px; font-weight: 500; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.tree-countdown__spark { margin-left: auto; font-size: 29px; color: #b59760; }
+.tree-dock__actions { display: flex; gap: 7px; }
+.tree-dock__actions .tree-button { flex: 1; min-height: 44px; padding: 11px 9px; white-space: nowrap; font-size: 11px; }
+#tree-letter-count { display: inline-grid; place-items: center; padding: 2px 5px; min-width: 20px; border-radius: 6px; background: #ddd9ca; font-size: 10px; }
+.tree-dock > .tree-small { text-align: center; margin-top: 10px; font-size: 10px; }
+.tree-dock__close { position: absolute; top: 9px; right: 9px; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; border: 1px solid #d9cdb980; color: #7c806a; background: #ede6d580; font: 20px/1 'Inter', sans-serif; cursor: pointer; }
+.tree-dock__close:hover { background: #ded9c8; }
+.tree-dock .tree-countdown__spark { margin-right: 22px; }
+.tree-dock-toggle { position: fixed; right: 27px; bottom: max(23px, env(safe-area-inset-bottom)); z-index: 25; display: flex; align-items: center; gap: 10px; padding: 8px 15px 8px 10px; min-height: 49px; border: 1px solid #e5d7bb; border-radius: 30px; color: #3d5540; background: var(--tree-paper); box-shadow: 0 7px 28px #0004; font: 600 12px/1.4 'Inter', sans-serif; cursor: pointer; }
+.tree-dock-toggle > svg { width: 31px; height: 31px; }
+.tree-dock-toggle > b { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 50%; color: #fff7e9; background: #9f4355; font-size: 10px; }
+.tree-dock-toggle__arrow { color: #9b8a65; font-size: 16px; margin-left: 2px; }
+.tree-dock-toggle:hover { background: #fffdf5; box-shadow: 0 9px 34px #0005; }
+.tree-dock-toggle:focus-visible, .tree-dock__close:focus-visible { outline: 2px solid #a26a70; outline-offset: 3px; }
+.tree-experience[data-dock-open='false'] .tree-notice { bottom: 88px; }
+.tree-notice { position: fixed; z-index: 60; left: 50%; bottom: 185px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); padding: 12px 17px; border-radius: 12px; border: 1px solid #b4ac8b6b; background: #eef1e4; color: #344d3e; font-size: 12px; line-height: 1.7; box-shadow: 0 8px 30px #0004; }
+.tree-notice button { margin-left: 12px; text-decoration: underline; color: #8d3c4d; background: none; border: 0; font: inherit; cursor: pointer; }
+
+/* Hộp thoại như những tấm thiệp giấy, dùng cùng hệ chữ và khoảng cách. */
+.tree-dialog { width: min(520px, calc(100% - 32px)); max-height: min(calc(100dvh - 48px), 900px); overflow-y: auto; overscroll-behavior: contain; margin: auto; padding: 31px 34px 32px; border: 1px solid #ece0c9; border-radius: 24px; color: var(--tree-ink); background: var(--tree-paper); box-shadow: 0 28px 110px #0008; font-family: 'Inter', sans-serif; scrollbar-width: thin; scrollbar-color: #c7baa1 #fbf6ec; }
+.tree-dialog::backdrop { background: #05130fd1; backdrop-filter: blur(8px); }
+.tree-dialog[open] { animation: tree-dialog-in 200ms ease-out; }
+.tree-dialog--wide { width: min(590px, calc(100% - 32px)); }
+.tree-dialog h2 { font: 400 32px/1.16 var(--tree-serif); letter-spacing: -0.035em; margin: 0 18px 13px 0; color: #2d493b; }
+.tree-dialog__description { font-size: 13px; }
+.tree-dialog__close { position: absolute; right: 17px; top: 17px; display: grid; place-items: center; width: 31px; height: 31px; padding: 0; border-radius: 50%; border: 1px solid #d7cbb64d; background: #ebe2d37a; color: #7f826f; font-size: 23px; line-height: 1; cursor: pointer; }
+.tree-dialog__close:hover { background: #e4d6c4; color: #853d4b; }
+.tree-dialog__crest { width: 57px; height: 60px; display: grid; place-items: center; border-radius: 15px; margin: 0 0 17px; background: #e7eddf; transform: rotate(-5deg); }
+.tree-dialog__crest svg { width: 43px; height: 48px; }
+.tree-dialog__crest--letter { background: #f0e5d6; transform: rotate(4deg); }
+.tree-dialog__crest--letter svg { width: 48px; height: 48px; }
+.tree-form { display: flex; flex-direction: column; gap: 17px; }
+.tree-form label, .tree-field { display: flex; flex-direction: column; gap: 8px; font-size: 12px; font-weight: 500; color: #526051; }
+.tree-form input:not([type='radio']):not([type='checkbox']), .tree-form textarea, .tree-field input, .tree-owner-access > input { width: 100%; box-sizing: border-box; border: 1px solid #d9cdb8; border-radius: 10px; background: #fffdf8; padding: 12px 13px; min-height: 45px; color: #344c3c; outline: 0; font: 400 14px/1.5 'Inter', sans-serif; color-scheme: light; user-select: text; -webkit-user-select: text; transition: box-shadow 150ms, border-color 150ms; }
+.tree-form input:focus, .tree-form textarea:focus, .tree-field input:focus, .tree-owner-access > input:focus { border-color: #899f81; box-shadow: 0 0 0 3px #7f98741a; }
+.tree-form textarea { resize: vertical; min-height: 117px; line-height: 1.8; }
+.tree-form input::placeholder, .tree-form textarea::placeholder { color: #6a7362; }
+.tree-form .tree-small { margin: -2px 0 0; font-size: 11px; }
+.tree-form fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.tree-form legend { padding: 0; font-size: 12px; font-weight: 500; margin-bottom: 10px; color: #526051; }
+.tree-form > button[type='submit'] { margin-top: 1px; min-height: 48px; }
+.tree-theme-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.tree-theme-options label { cursor: pointer; min-width: 0; }
+.tree-theme-options input, .ornament-options input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tree-theme-options label > span { position: relative; display: flex; flex-direction: column; align-items: stretch; padding: 5px 5px 9px; border: 1px solid #dcd2bf; border-radius: 12px; color: #687561; background: #fffdf74d; text-align: center; transition: border-color 160ms, box-shadow 160ms; }
+.tree-theme-options b { font-size: 11px; font-weight: 600; margin-top: 8px; color: #415a44; }
+.tree-theme-options small { font-size: 8px; margin-top: 4px; line-height: 1.5; color: #626a58; }
+.tree-theme-swatch { position: relative; display: block; height: 49px; overflow: hidden; border-radius: 8px; background: #182c3b; }
+.tree-theme-swatch::before { content: ''; position: absolute; width: 30px; height: 37px; bottom: -4px; left: calc(50% - 15px); background: #284739; clip-path: polygon(50% 0, 83% 35%, 67% 35%, 95% 67%, 75% 67%, 100% 100%, 0 100%, 25% 67%, 5% 67%, 33% 35%, 17% 35%); }
+.tree-theme-swatch::after { content: '✦'; position: absolute; font-style: normal; font-size: 10px; top: 6px; left: calc(50% - 4px); color: #efd5a0; }
+.tree-theme-swatch--stars { background: radial-gradient(circle at 20% 28%, #ecddb9 0 1px, transparent 1.5px), radial-gradient(circle at 76% 50%, #c8d4dd 0 1px, transparent 1.5px), linear-gradient(145deg, #1c2d45, #314b5a); }
+.tree-theme-swatch--aurora { background: radial-gradient(ellipse at 60% 0, #638c72 0, transparent 70%), linear-gradient(145deg, #173d3d, #283b4f); }
+.tree-theme-swatch--warm { background: radial-gradient(ellipse at 75% 30%, #b59165 0, transparent 65%), linear-gradient(145deg, #493944, #705b50); }
+.tree-theme-options input:checked + span, .ornament-options input:checked + span { border-color: #829574; background: #e9eddf; box-shadow: 0 0 0 1px #829574; }
+.tree-theme-options input:checked + span::after, .ornament-options input:checked + span::after { content: '✓'; position: absolute; right: 5px; top: 5px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: #496549; color: #fff9e8; font-size: 10px; }
+.tree-theme-options input:focus-visible + span, .ornament-options input:focus-visible + span { outline: 2px solid #8c4a57; outline-offset: 3px; }
+
+.ornament-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.ornament-options label { cursor: pointer; min-width: 0; }
+.ornament-options label > span { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 11px; border: 1px solid #ded3be; border-radius: 13px; background: #f4eddf; color: #58674f; font-size: 11px; transition: border-color 150ms, background 150ms, transform 150ms; }
+.ornament-options label:hover > span { border-color: #b6aa8d; transform: translateY(-2px); }
+.ornament-options .tree-ornament-icon { width: 53px; height: 53px; filter: drop-shadow(0 3px 2px #6c49351a); }
+.tree-form .tree-check { flex-direction: row; align-items: center; gap: 8px; color: #78816e; font-size: 11px; font-weight: 400; }
+.tree-check input { width: 15px; height: 15px; accent-color: #59724f; }
+.tree-character-count { align-self: flex-end; margin-top: -13px; color: #6b725f; font-size: 10px; font-variant-numeric: tabular-nums; }
+.tree-form-error { color: #9b3e48; background: #f5e3df; border: 1px solid #eac8c1; border-radius: 9px; font-size: 12px; line-height: 1.7; padding: 10px 12px; margin: 0; }
+.tree-owner-access { margin-top: 23px; padding-top: 17px; border-top: 1px dashed #d6c6a9; }
+.tree-owner-access summary { color: #88754e; font-size: 11px; font-weight: 500; cursor: pointer; line-height: 1.7; }
+.tree-owner-access .tree-form { margin-top: 16px; }
+.tree-owner-access > input { margin: 12px 0 9px; font-family: monospace; font-size: 12px; }
+.tree-field { margin-bottom: 13px; }
+#public-tree-link { font-size: 12px; color: #70816c; }
+.tree-share-illustration { position: relative; width: 124px; height: 101px; margin: 0 auto 14px; }
+.tree-share-illustration > svg { position: absolute; inset: 4px 16px; width: 92px; height: 92px; transform: rotate(-8deg); }
+.tree-share-illustration > span { position: absolute; color: #b69a61; font-size: 22px; }
+.tree-share-illustration > span:nth-child(2) { top: 0; right: 0; }
+.tree-share-illustration > span:nth-child(3) { left: 1px; bottom: 12px; font-size: 14px; }
+#share-tree-dialog > .tree-eyebrow, #share-tree-dialog > h2, #share-tree-dialog > .tree-dialog__description { text-align: center; margin-right: 0; }
+.tree-dialog-notice { background: #e8efde; padding: 10px 12px; border-radius: 10px; color: #59704f; }
+
+/* Hộp thư và thư được trình bày như giấy viết, không đưa nội dung vào HTML. */
+.tree-letters-list { display: flex; flex-direction: column; gap: 9px; max-height: 48dvh; overflow-y: auto; padding: 2px; }
+.tree-letter-card { display: flex; align-items: center; gap: 13px; width: 100%; padding: 12px; text-align: left; background: #fffaf1; border: 1px solid #e4d8c3; color: #3a5540; border-radius: 13px; font: inherit; cursor: pointer; transition: background 150ms, border-color 150ms; }
+.tree-letter-card:hover { border-color: #b9ab87; background: #fffdf8; }
+.tree-letter-card__symbol { display: grid; place-items: center; width: 48px; height: 52px; flex: none; border-radius: 11px; background: #f2e9d8; }
+.tree-letter-card__symbol .tree-ornament-icon { width: 42px; height: 46px; }
+.tree-letter-card[data-ornament='heart'] .tree-letter-card__symbol, .tree-letter-card[data-ornament='bauble_red'] .tree-letter-card__symbol { background: #f3e4e1; }
+.tree-letter-card[data-ornament='bauble_green'] .tree-letter-card__symbol, .tree-letter-card[data-ornament='tree'] .tree-letter-card__symbol { background: #e8eddf; }
+.tree-letter-card__text { flex: 1; min-width: 0; }
+.tree-letter-card strong { display: block; font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+.tree-letter-card small { display: block; color: #69715f; font-size: 10px; margin-top: 5px; line-height: 1.6; }
+.tree-letter-card__status { flex: none; color: #4b6842; background: #e9eedf; padding: 5px 8px; border-radius: 7px; font-size: 9px; }
+.tree-letter-card[data-state='sealed'] .tree-letter-card__status { color: #796138; background: #f0e8d8; }
+.tree-empty-state { display: grid; justify-items: center; gap: 12px; padding: 28px 15px; text-align: center; border: 1px dashed #d9ccb3; border-radius: 16px; background: #f4efdf66; }
+.tree-empty-state > svg { width: 65px; height: 70px; opacity: 0.8; }
+.tree-empty-state .tree-small { max-width: 310px; margin: 0; }
+.tree-letter-symbol { display: grid; place-items: center; width: 99px; height: 99px; margin: 6px auto 23px; border-radius: 50%; background: #f1e6d3; border: 1px dashed #cbb48a; }
+.tree-letter-symbol .tree-ornament-icon { width: 74px; height: 74px; filter: drop-shadow(0 4px 3px #7854371a); }
+#read-wish-dialog > .tree-eyebrow, #read-wish-dialog > h2, #read-wish-dialog > .tree-small { text-align: center; margin-right: 0; }
+.tree-letter-message { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; font: 400 16px/32px var(--tree-serif); padding: 15px 12px 20px; margin: 22px 0 16px; border-top: 1px solid #d9cdb770; border-bottom: 1px solid #d9cdb770; background: repeating-linear-gradient(transparent 0 31px, #d9cdb738 31px 32px); background-position-y: 15px; color: #4e624f; }
+#read-wish-dialog[data-sealed='true'] .tree-letter-message { text-align: center; font: italic 400 15px/1.9 var(--tree-serif); background: #f2ebda80; padding: 22px 17px; border: 1px dashed #d9c9a9; border-radius: 12px; color: #6e654f; }
+.tree-button:focus-visible, .tree-brand:focus-visible, .tree-letter-card:focus-visible, .tree-dialog__close:focus-visible { outline: 2px solid #b27a7c; outline-offset: 3px; }
+
+@keyframes tree-dialog-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 700px) {
+  .tree-dock-toggle { right: 14px; bottom: max(16px, env(safe-area-inset-bottom)); padding-right: 12px; min-height: 46px; }
+  .tree-nav { top: 14px; left: 16px; right: 16px; gap: 8px; }
+  .tree-brand { gap: 7px; }
+  .tree-brand__mark { width: 32px; height: 38px; padding: 4px; border-radius: 9px; }
+  .tree-brand > span { max-width: 115px; font-size: 14px; line-height: 1.15; }
+  .tree-brand small { display: none; }
+  .tree-nav__actions { gap: 4px; }
+  .tree-nav .tree-button { padding: 9px 9px; min-height: 36px; font-size: 10px; border-radius: 10px; }
+  .tree-welcome { top: auto; bottom: max(16px, env(safe-area-inset-bottom)); left: 12px; right: 12px; width: auto; max-width: none; transform: none; padding: 23px 23px 19px; border-radius: 21px; }
+  .tree-welcome > .tree-eyebrow { max-width: calc(100% - 65px); margin-bottom: 15px; padding-right: 10px; font-size: 7px; }
+  .tree-postcard-stamp { top: 17px; right: 18px; width: 45px; padding: 4px; }
+  .tree-postcard-stamp svg { width: 30px; height: 33px; }
+  .tree-postcard-stamp span { font-size: 5px; }
+  .tree-welcome h1 { font-size: 31px; margin-bottom: 13px; }
+  .tree-welcome h1 br { display: none; }
+  .tree-welcome h1 em { display: block; }
+  .tree-welcome__description { font-size: 12px; margin-bottom: 17px; max-width: 440px; line-height: 1.7; }
+  .tree-welcome__footer { margin-top: 15px; padding-top: 11px; font-size: 9px; }
+  .tree-welcome__footer svg { width: 30px; height: 30px; }
+  .tree-identity { top: 79px; left: 16px; padding: 13px 17px; }
+  .tree-identity h1 { font-size: 25px; }
+  .tree-identity .tree-eyebrow { font-size: 7px; }
+  .tree-identity > p:last-child { font-size: 10px; }
+  .tree-dock { padding: 13px 12px 11px; bottom: max(13px, env(safe-area-inset-bottom)); }
+  .tree-dock .tree-button { font-size: 10px; padding: 11px 6px; gap: 5px; }
+  .tree-dock .tree-inline-icon { width: 16px; height: 16px; }
+  .tree-countdown { gap: 9px; margin-bottom: 12px; }
+  .tree-countdown strong { font-size: 13px; }
+  .tree-countdown div > span { font-size: 9px; }
+  .tree-countdown > svg { width: 34px; height: 34px; }
+}
+@media (max-width: 520px) {
+  .tree-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 24px); margin: auto auto max(10px, env(safe-area-inset-bottom)); padding: 26px 22px; border-radius: 23px; }
+  .tree-dialog h2 { font-size: 29px; }
+  .tree-dialog__description { font-size: 12px; }
+  .tree-dialog__crest { width: 50px; height: 53px; margin-bottom: 14px; }
+  .tree-dialog__crest svg { width: 39px; height: 42px; }
+  .tree-form { gap: 16px; }
+  .tree-form input:not([type='radio']):not([type='checkbox']), .tree-form textarea { font-size: 16px; }
+  .tree-theme-options { gap: 6px; }
+  .tree-theme-options small { font-size: 7px; }
+  .ornament-options { gap: 7px; }
+  .ornament-options label > span { padding: 8px 4px 10px; font-size: 10px; }
+  .ornament-options .tree-ornament-icon { width: 47px; height: 47px; }
+  .tree-letter-card { gap: 10px; padding: 10px; }
+  .tree-letter-card__symbol { width: 42px; height: 48px; }
+  .tree-letter-card__status { padding: 5px 6px; font-size: 8px; }
+  .tree-letters-list { max-height: 46dvh; }
+}
+@media (max-height: 650px) and (max-width: 700px) {
+  .tree-welcome { padding: 18px 22px; }
+  .tree-welcome h1 { font-size: 28px; }
+  .tree-welcome__description { font-size: 11px; margin-bottom: 13px; }
+  .tree-welcome__footer { display: none; }
+}
+@media (max-height: 550px) and (min-width: 701px) {
+  .tree-welcome { padding: 24px; width: 325px; top: 55%; }
+  .tree-welcome h1 { font-size: 30px; }
+  .tree-welcome__description { margin-bottom: 15px; font-size: 11px; }
+  .tree-welcome__footer { display: none; }
+  .tree-nav { top: 10px; }
+  .tree-dock { bottom: 10px; }
+  .tree-dialog { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tree-dialog[open] { animation: none; }
+  .tree-button, .ornament-options label > span { transition: none; }
+}

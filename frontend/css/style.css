@@ -1,0 +1,172 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Inter', sans-serif;
+  background-color: #050b18;
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+#canvas-container:active {
+  cursor: grabbing;
+}
+
+.glass-pill {
+  background: rgba(11, 20, 38, 0.68);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.loading-dot {
+  animation: pulseSoft 1.4s ease-in-out infinite;
+}
+
+[hidden] { display: none !important; }
+
+.camera-panel, .flight-hud {
+  position: fixed;
+  z-index: 30;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #eee9dc;
+  background: rgba(12, 20, 28, 0.88);
+  border: 1px solid rgba(205, 181, 131, 0.24);
+  box-shadow: 0 12px 40px #0005;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.camera-panel {
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 66px);
+  width: min(330px, calc(100% - 24px));
+  padding: 8px;
+  border-radius: 16px;
+}
+.camera-panel__heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 0 8px;
+  color: #b7ac97;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+.camera-panel__spark { color: #dfbc76; font-size: 13px; }
+.camera-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+.camera-mode {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 39px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: #a9afb3;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms, color 160ms;
+}
+.camera-mode:hover { background: #ffffff0d; color: #fff; }
+.camera-mode.is-active { background: #e7c587; color: #292318; border-color: #f3d8a3; }
+kbd { font-family: inherit; font-size: 10px; opacity: 0.7; }
+.camera-mode kbd { display: none; }
+.camera-panel > .flight-secondary { display: block; margin: 6px auto 0; border: 0; background: transparent; }
+.camera-hint {
+  position: fixed;
+  z-index: 29;
+  top: calc(max(14px, env(safe-area-inset-top)) + 97px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 32px);
+  padding: 6px 13px;
+  border-radius: 10px;
+  color: #e1e3e5;
+  background: #0c141cd9;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+  pointer-events: none;
+}
+.flight-hud {
+  bottom: calc(max(18px, env(safe-area-inset-bottom)) + 66px);
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  border-radius: 16px;
+}
+.flight-hud__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.flight-hud__eyebrow { font-size: 8px; letter-spacing: 0.12em; color: #bcad90; }
+.flight-hud__info strong { font-size: 12px; font-weight: 600; }
+.flight-hud__speed { color: #9dab9b; font-size: 10px; }
+.flight-dpad { display: grid; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(2, 34px); gap: 4px; }
+.flight-dpad button { border: 1px solid #ffffff26; border-radius: 9px; background: #ffffff0b; color: #e8e1d3; font: inherit; cursor: pointer; touch-action: none; }
+#ctrl-up { grid-column: 2; }
+#ctrl-left { grid-column: 1; grid-row: 2; }
+#ctrl-down { grid-column: 2; grid-row: 2; }
+#ctrl-right { grid-column: 3; grid-row: 2; }
+.flight-hud__actions { display: flex; flex-direction: column; gap: 6px; }
+.flight-boost, .flight-secondary, .flight-home {
+  border: 1px solid #ffffff26;
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: #ffffff08;
+  color: #dedbcf;
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+.flight-boost { background: #c5964426; border-color: #c5964466; color: #f1d299; touch-action: none; }
+.flight-boost kbd { margin-left: 7px; }
+.flight-home { padding: 9px; font-size: 18px; }
+.flight-dpad button:hover, .flight-secondary:hover, .flight-home:hover { background: #ffffff1a; }
+.flight-dpad button.is-pressed, .flight-boost.is-pressed { background: #d6b677; color: #28241b; }
+.camera-mode:focus-visible, .flight-hud button:focus-visible { outline: 2px solid #e7c587; outline-offset: 3px; }
+
+@media (max-width: 600px) {
+  .camera-panel, .flight-hud { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 108px); }
+  .camera-mode { gap: 5px; font-size: 11px; }
+  .flight-hud { gap: 10px; padding: 10px; }
+  .flight-hud__info { flex-basis: calc(100% - 50px); }
+  .flight-hud__info strong { font-size: 11px; }
+  .flight-hud__eyebrow { font-size: 7px; }
+  .flight-home { order: 1; }
+  .flight-dpad { order: 2; }
+  .flight-hud__actions { order: 3; flex: 1; }
+  .flight-hud__actions button { min-height: 32px; }
+}
+@media (max-height: 500px) and (min-width: 601px) {
+  .camera-panel { padding: 6px; }
+  .camera-panel__heading { display: none; }
+  .camera-hint { top: 67px; }
+  .flight-hud { padding: 9px 14px; }
+}

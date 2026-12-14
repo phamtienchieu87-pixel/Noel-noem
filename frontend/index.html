@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cây Thông Noel 3D Chân Thực 360°</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css?v=compact-flight-1" />
+  <link rel="stylesheet" href="./css/tree-app.css" />
+  <link rel="stylesheet" href="./css/town-game.css?v=compact-flight-1" />
+  <meta name="api-base" content="" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#050b18] text-slate-100 transition-opacity duration-700">
+    <div class="w-12 h-12 rounded-full border-2 border-amber-400/25 border-t-amber-400 animate-spin mb-4"></div>
+    <p class="text-sm font-semibold tracking-wide text-slate-100">Đang dựng cây thông 3D &amp; bầu trời đêm Giáng sinh...</p>
+    <p class="text-xs text-slate-400 mt-1 loading-dot">Một chút Giáng sinh đang đến…</p>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <svg class="tree-symbols" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="ui-pine" viewBox="0 0 64 64"><path d="M30 49h5v11h-5z" fill="#a17c4e"/><path d="M32 5 16 26h8L11 42h10L6 55h52L43 42h10L40 26h8Z" fill="#365d4c"/><path d="m32 5 2 7 7 1-6 4 1 7-5-5-6 3 2-7-5-4 7-1Z" fill="#d8b575"/><circle cx="27" cy="31" r="2.3" fill="#c87578"/><circle cx="39" cy="44" r="2.7" fill="#d8b575"/><circle cx="23" cy="48" r="2" fill="#e6d5af"/></symbol>
+      <symbol id="ui-envelope" viewBox="0 0 64 64"><rect x="7" y="15" width="50" height="36" rx="6" fill="#eee4d1" stroke="#b59a6a" stroke-width="1.5"/><path d="m9 18 23 18 23-18M9 49l17-17m29 17L38 32" fill="none" stroke="#b59a6a" stroke-width="1.5"/><circle cx="32" cy="35" r="7" fill="#a34b58"/><path d="m29 35 2 2 4-4" fill="none" stroke="#fff4df" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ui-share" viewBox="0 0 24 24"><path d="M8 12h9m-5-5 5 5-5 5M5 5H3v14h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ui-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 5V4H4v12h1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ornament-bauble_red" viewBox="0 0 64 64"><path d="M28 14V9a4 4 0 0 1 8 0v5" fill="none" stroke="#aa8753" stroke-width="2"/><rect x="26" y="13" width="12" height="9" rx="3" fill="#c7a568"/><circle cx="32" cy="39" r="20" fill="#ad4b5d"/><path d="M16 29c9 10 23 10 33 0M13 39c12 9 27 9 38 0" fill="none" stroke="#e2a5a5" stroke-width="2" opacity=".55"/><path d="M20 29a15 15 0 0 1 9-5" fill="none" stroke="#fff4dd" stroke-width="3" stroke-linecap="round" opacity=".7"/><circle cx="40" cy="47" r="2" fill="#edcba4"/></symbol>
+      <symbol id="ornament-bauble_gold" viewBox="0 0 64 64"><path d="M28 14V9a4 4 0 0 1 8 0v5" fill="none" stroke="#aa8753" stroke-width="2"/><rect x="26" y="13" width="12" height="9" rx="3" fill="#aa8753"/><circle cx="32" cy="39" r="20" fill="#d2ae6b"/><path d="m32 22 2 5 6 1-5 3 1 5-4-3-5 3 1-5-4-3 6-1Z" fill="#fff1cf"/><path d="M17 42c8 5 22 5 30 0M20 48c7 3 17 3 24 0" fill="none" stroke="#a78148" stroke-width="1.5"/><path d="M19 30a16 16 0 0 1 7-5" fill="none" stroke="#fff4dd" stroke-width="3" stroke-linecap="round" opacity=".75"/></symbol>
+      <symbol id="ornament-bauble_green" viewBox="0 0 64 64"><path d="M28 14V9a4 4 0 0 1 8 0v5" fill="none" stroke="#aa8753" stroke-width="2"/><rect x="26" y="13" width="12" height="9" rx="3" fill="#c7a568"/><circle cx="32" cy="39" r="20" fill="#416d59"/><path d="M14 39h36M32 21v36M19 26l26 26m0-26L19 52" fill="none" stroke="#d5c393" stroke-width="1.2" opacity=".65"/><path d="m32 31 2 5 5 3-5 2-2 5-2-5-5-2 5-3Z" fill="#f2e4bc"/><path d="M19 29a16 16 0 0 1 8-5" fill="none" stroke="#fff4dd" stroke-width="3" stroke-linecap="round" opacity=".6"/></symbol>
+      <symbol id="ornament-star" viewBox="0 0 64 64"><path d="M32 12V5" stroke="#aa8753" stroke-width="2" stroke-linecap="round"/><path d="m32 10 7 15 17 2-12 12 3 17-15-8-15 8 3-17L8 27l17-2Z" fill="#d4af69" stroke="#b68e4c" stroke-width="1.4" stroke-linejoin="round"/><path d="m32 10 1 25 23-8-24 9 15 20-16-20-14 20 13-21L8 27l23 7Z" fill="#f1dba4" opacity=".8"/><circle cx="32" cy="35" r="3" fill="#f9e7bc"/></symbol>
+      <symbol id="ornament-heart" viewBox="0 0 64 64"><path d="M28 15V9a4 4 0 0 1 8 0v6" fill="none" stroke="#aa8753" stroke-width="2"/><path d="M32 56C4 39 9 15 24 19q5 1 8 7 3-6 8-7c15-4 20 20-8 37Z" fill="#ba6275" stroke="#a54a61" stroke-width="1.2"/><path d="M19 28q1-5 7-2" fill="none" stroke="#f8d6d0" stroke-width="3" stroke-linecap="round"/><path d="m29 39 3 3 7-7" fill="none" stroke="#f7d8b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="ornament-bell" viewBox="0 0 64 64"><path d="M28 14V9a4 4 0 0 1 8 0v5" fill="none" stroke="#aa8753" stroke-width="2"/><circle cx="32" cy="53" r="5" fill="#a57c3f"/><path d="M12 49q8-7 8-23a12 12 0 0 1 24 0q0 16 8 23Z" fill="#d2ad68" stroke="#b38c4e" stroke-width="1.3"/><path d="M22 38q1-11 5-14" fill="none" stroke="#fff0c8" stroke-width="3" stroke-linecap="round"/><path d="M12 49q20 7 40 0" fill="none" stroke="#f0d6a0" stroke-width="3"/><path d="M32 18q-17-14-16-2 2 8 16 2 14 6 16-2 1-12-16 2Z" fill="#9c4a57"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="tree-experience" class="tree-experience">
+    <nav class="tree-nav" aria-label="Cây thông cá nhân">
+      <button type="button" id="tree-home-button" class="tree-brand"><svg class="tree-brand__mark" aria-hidden="true"><use href="#ui-pine" /></svg><span>Gửi một mùa thương<small>MỘT CHÚT GIÁNG SINH, DÀNH RIÊNG CHO BẠN</small></span></button>
+      <div class="tree-nav__actions">
+        <button type="button" id="town-play-button" class="tree-button tree-button--quiet">Vào quảng trường</button>
+      </div>
+    </nav>
+
+    <section id="tree-welcome" class="tree-welcome">
+      <div class="tree-postcard-stamp" aria-hidden="true"><svg><use href="#ui-pine" /></svg><span>WITH LOVE</span></div>
+      <p class="tree-eyebrow">MỘT MÙA GIÁNG SINH, NHIỀU ĐIỀU MUỐN NÓI</p>
+      <h1>Một cây thông.<br /><em>Những lời thương.</em></h1>
+      <p class="tree-welcome__description">Tạo cây của riêng bạn, mời những người thương ghé qua và treo lên một lời chúc. Đến ngày hẹn, cùng mở những điều ấm áp.</p>
+      <button type="button" id="welcome-create-button" class="tree-button tree-button--primary">Tạo cây của bạn <span aria-hidden="true">↗</span></button>
+      <div class="tree-welcome__footer"><svg aria-hidden="true"><use href="#ui-envelope" /></svg><span>Không cần tài khoản.<br />Chỉ cần một người bạn muốn gửi lời thương.</span></div>
+    </section>
+
+    <section id="tree-identity" class="tree-identity" hidden>
+      <p class="tree-eyebrow">MỘT GÓC GIÁNG SINH CỦA</p>
+      <h1 id="tree-owner-name"></h1>
+      <p><span id="tree-wish-count">0 lời chúc</span><span id="tree-owner-badge" class="tree-owner-badge" hidden>Cây của bạn</span></p>
+    </section>
+
+    <section id="tree-dock" class="tree-dock" hidden aria-label="Trang trí và chia sẻ cây">
+      <button type="button" id="tree-dock-close" class="tree-dock__close" aria-label="Thu gọn bảng lời chúc" title="Thu gọn">⌄</button>
+      <div class="tree-countdown"><svg aria-hidden="true"><use href="#ui-envelope" /></svg><div><span id="tree-unlock-label">Những lời nhắn đang được giữ kín</span><strong id="tree-countdown-value"></strong></div><span class="tree-countdown__spark" aria-hidden="true">✧</span></div>
+      <div class="tree-dock__actions">
+        <button type="button" id="decorate-button" class="tree-button tree-button--primary">✦ Treo lời chúc</button>
+        <button type="button" id="share-tree-button" class="tree-button tree-button--outline"><svg class="tree-inline-icon" aria-hidden="true"><use href="#ui-share" /></svg>Chia sẻ cây</button>
+        <button type="button" id="open-letters-button" class="tree-button tree-button--quiet">Hộp thư <span id="tree-letter-count">0</span></button>
+      </div>
+      <p id="tree-empty-note" class="tree-small">Cây đang chờ lời chúc đầu tiên. Mời một người bạn ghé qua nhé.</p>
+    </section>
+
+    <button type="button" id="tree-dock-toggle" class="tree-dock-toggle" aria-expanded="false" aria-controls="tree-dock" title="Mở bảng trang trí, chia sẻ và hộp thư" hidden>
+      <svg aria-hidden="true"><use href="#ui-envelope" /></svg><span>Lời chúc</span><b id="tree-toggle-count">0</b><span class="tree-dock-toggle__arrow" aria-hidden="true">⌃</span>
+    </button>
+
+    <div id="tree-notice" class="tree-notice" role="status" hidden><span id="tree-notice-text"></span><button type="button" id="tree-retry-button" hidden>Thử lại</button></div>
+  </div>
+
+  <dialog id="create-tree-dialog" class="tree-dialog" aria-labelledby="create-tree-title">
+    <button type="button" class="tree-dialog__close" data-close-dialog aria-label="Đóng">×</button>
+    <div class="tree-dialog__crest" aria-hidden="true"><svg><use href="#ui-pine" /></svg></div>
+    <p class="tree-eyebrow">GIÁNG SINH BẮT ĐẦU TỪ BẠN</p>
+    <h2 id="create-tree-title">Một cây thông mang tên bạn</h2>
+    <p class="tree-dialog__description">Gửi link cho bạn bè. Mỗi người ghé qua có thể để lại một món trang trí và một lời nhắn bí mật.</p>
+    <form id="create-tree-form" class="tree-form">
+      <label>Tên của bạn<input name="owner_name" maxlength="40" required autocomplete="given-name" placeholder="Ví dụ: Linh" /></label>
+      <fieldset><legend>Không khí bạn yêu thích</legend><div class="tree-theme-options">
+        <label><input type="radio" name="theme" value="starlight" checked /><span><i class="tree-theme-swatch tree-theme-swatch--stars" aria-hidden="true"></i><b>Trăng sao</b><small>Yên bình &amp; trong trẻo</small></span></label>
+        <label><input type="radio" name="theme" value="aurora" /><span><i class="tree-theme-swatch tree-theme-swatch--aurora" aria-hidden="true"></i><b>Cực quang</b><small>Một chút kỳ diệu</small></span></label>
+        <label><input type="radio" name="theme" value="warmnight" /><span><i class="tree-theme-swatch tree-theme-swatch--warm" aria-hidden="true"></i><b>Ấm áp</b><small>Như một cái ôm</small></span></label>
+      </div></fieldset>
+      <label>Ngày hẹn mở lời chúc<input id="tree-unlock-input" name="unlock_at" type="datetime-local" required /></label>
+      <p class="tree-small">Trước ngày hẹn, cả chủ cây cũng chưa thể đọc thư. Sau đó, chỉ chủ cây được đọc nội dung.</p>
+      <p class="tree-form-error" data-form-error role="alert" hidden></p>
+      <button class="tree-button tree-button--primary tree-button--full" type="submit">Tạo cây và đón lời thương</button>
+    </form>
+  </dialog>
+
+  <dialog id="decorate-dialog" class="tree-dialog" aria-labelledby="decorate-title">
+    <button type="button" class="tree-dialog__close" data-close-dialog aria-label="Đóng">×</button>
+    <div class="tree-dialog__crest tree-dialog__crest--letter" aria-hidden="true"><svg><use href="#ui-envelope" /></svg></div>
+    <p class="tree-eyebrow">MỘT MÓN QUÀ NHỎ, MỘT ĐIỀU ẤM ÁP</p>
+    <h2 id="decorate-title">Treo một điều ấm áp</h2>
+    <p id="decorate-recipient" class="tree-dialog__description"></p>
+    <form id="decorate-form" class="tree-form">
+      <label>Lời nhắn của bạn<textarea name="message" rows="4" maxlength="500" required placeholder="Một lời chúc, một kỷ niệm, hay điều bạn chưa kịp nói…"></textarea></label>
+      <span id="wish-character-count" class="tree-character-count">0 / 500</span>
+      <fieldset><legend>Chọn món trang trí</legend><div id="ornament-options" class="ornament-options"></div></fieldset>
+      <label>Tên người gửi<input name="sender_name" maxlength="32" placeholder="Bạn muốn ký tên là gì?" autocomplete="nickname" /></label>
+      <label class="tree-check"><input type="checkbox" name="anonymous" /> Gửi với tên “Người gửi bí mật”</label>
+      <p id="wish-privacy-note" class="tree-small"></p>
+      <p class="tree-form-error" data-form-error role="alert" hidden></p>
+      <button class="tree-button tree-button--primary tree-button--full" type="submit">Gửi &amp; treo lên cây ✦</button>
+    </form>
+    <div class="compose-links"><button type="button" id="compose-view-letters" class="tree-button tree-button--quiet">Đọc lời chúc</button><button type="button" id="compose-share-tree" class="tree-button tree-button--quiet">Chia sẻ cây</button></div>
+  </dialog>
+
+  <dialog id="share-tree-dialog" class="tree-dialog" aria-labelledby="share-tree-title">
+    <button type="button" class="tree-dialog__close" data-close-dialog aria-label="Đóng">×</button>
+    <div class="tree-share-illustration" aria-hidden="true"><svg><use href="#ui-envelope" /></svg><span>✧</span><span>✦</span></div>
+    <p class="tree-eyebrow">MỜI NGƯỜI THƯƠNG GHÉ QUA</p>
+    <h2 id="share-tree-title">Một chiếc link, nhiều lời chúc</h2>
+    <p class="tree-dialog__description">Gửi link này để bạn bè trang trí cây và để lại lời nhắn.</p>
+    <label class="tree-field">Link cây thông<input id="public-tree-link" readonly /></label>
+    <button type="button" id="copy-tree-link" class="tree-button tree-button--primary tree-button--full"><svg class="tree-inline-icon" aria-hidden="true"><use href="#ui-copy" /></svg>Sao chép link cây</button>
+    <p id="local-sharing-note" class="tree-small" hidden>Website đang ở máy của bạn. Để người khác mở link từ xa, cần đưa website lên mạng; cùng Wi-Fi thì dùng địa chỉ IP của máy.</p>
+    <details id="owner-access-details" class="tree-owner-access" hidden><summary>Mã quản lý riêng của bạn</summary>
+      <p class="tree-small">Giữ mã này để khôi phục quyền chủ cây trên máy khác. Chỉ chia sẻ link phía trên với bạn bè.</p>
+      <input id="tree-owner-code" type="password" readonly aria-label="Mã quản lý cây" autocomplete="off" />
+      <button type="button" id="copy-owner-code" class="tree-button tree-button--outline tree-button--full">Sao chép mã quản lý</button>
+    </details>
+  </dialog>
+
+  <dialog id="letters-dialog" class="tree-dialog tree-dialog--wide" aria-labelledby="letters-title">
+    <button type="button" class="tree-dialog__close" data-close-dialog aria-label="Đóng">×</button>
+    <div class="tree-dialog__crest tree-dialog__crest--letter" aria-hidden="true"><svg><use href="#ui-envelope" /></svg></div>
+    <p class="tree-eyebrow">NHỮNG NGƯỜI ĐÃ GHÉ QUA</p>
+    <h2 id="letters-title">Hộp thư dưới tán thông</h2>
+    <p id="letters-description" class="tree-dialog__description"></p>
+    <div id="letters-list" class="tree-letters-list"></div>
+  </dialog>
+
+  <dialog id="read-wish-dialog" class="tree-dialog" aria-labelledby="read-wish-title">
+    <button type="button" class="tree-dialog__close" data-close-dialog aria-label="Đóng">×</button>
+    <div id="read-wish-symbol" class="tree-letter-symbol" aria-hidden="true"></div>
+    <p class="tree-eyebrow">MỘT LỜI NHẮN GỬI ĐẾN BẠN</p>
+    <h2 id="read-wish-title"></h2>
+    <p id="read-wish-message" class="tree-letter-message"></p>
+    <p id="read-wish-date" class="tree-small"></p>
+  </dialog>
+
+  <dialog id="my-trees-dialog" class="tree-dialog" aria-labelledby="my-trees-title">
+    <button type="button" class="tree-dialog__close" data-close-dialog aria-label="Đóng">×</button>
+    <div class="tree-dialog__crest" aria-hidden="true"><svg><use href="#ui-pine" /></svg></div>
+    <p class="tree-eyebrow">NHỮNG MÙA THƯƠNG CỦA BẠN</p>
+    <h2 id="my-trees-title">Cây của tôi</h2>
+    <div id="my-trees-list" class="tree-letters-list"></div>
+    <details class="tree-owner-access"><summary>Khôi phục cây trên thiết bị khác</summary>
+      <form id="restore-tree-form" class="tree-form">
+        <label>Link cây thông<input name="tree_link" required placeholder="Dán link cây của bạn" /></label>
+        <label>Mã quản lý riêng<input name="owner_token" type="password" required autocomplete="off" /></label>
+        <p class="tree-form-error" data-form-error role="alert" hidden></p>
+        <button type="submit" class="tree-button tree-button--outline tree-button--full">Khôi phục cây</button>
+      </form>
+    </details>
+  </dialog>
+
+  <dialog id="character-dialog" class="tree-dialog" aria-labelledby="character-title">
+    <button type="button" id="character-close" class="tree-dialog__close" aria-label="Đóng">×</button>
+    <p class="tree-eyebrow">THỊ TRẤN TUYẾT · HỒ TRĂNG & CÔNG VIÊN</p>
+    <h2 id="character-title">Mặc ấm rồi mình đi nhé</h2>
+    <p class="tree-dialog__description">Chọn một bộ đồ cho chuyến dạo chơi đêm Giáng sinh.</p>
+    <div id="outfit-preview" class="outfit-preview" aria-label="Xem trước trang phục"><span aria-hidden="true">✦</span></div>
+    <form id="character-form" class="tree-form">
+      <label>Tên nhân vật<input name="name" maxlength="24" required autocomplete="nickname" placeholder="Tên bạn trong thị trấn" /></label>
+      <fieldset><legend>Trang phục</legend><div class="outfit-options">
+        <label><input type="radio" name="outfit" value="coat" checked /><span>Áo dạ<small>Khăn quàng ấm</small></span></label>
+        <label><input type="radio" name="outfit" value="sweater" /><span>Áo len<small>Họa tiết mùa đông</small></span></label>
+        <label><input type="radio" name="outfit" value="parka" /><span>Áo phao<small>Mũ lót lông</small></span></label>
+      </div></fieldset>
+      <fieldset><legend>Màu áo</legend><div class="outfit-colors">
+        <label><input type="radio" name="color" value="forest" checked /><span style="--swatch:#3f594b">Xanh thông</span></label>
+        <label><input type="radio" name="color" value="berry" /><span style="--swatch:#933e49">Đỏ trầm</span></label>
+        <label><input type="radio" name="color" value="blue" /><span style="--swatch:#425a70">Xanh đêm</span></label>
+      </div></fieldset>
+      <button type="submit" class="tree-button tree-button--primary tree-button--full">Đến quảng trường ↗</button>
+    </form>
+  </dialog>
+
+  <button type="button" id="town-help-button" class="town-help-button" aria-label="Hướng dẫn chơi" hidden>?</button>
+  <dialog id="town-help-dialog" class="tree-dialog" aria-labelledby="town-help-title">
+    <button type="button" class="tree-dialog__close" data-close-dialog aria-label="Đóng">×</button>
+    <p class="tree-eyebrow">MỘT VÒNG THỊ TRẤN</p><h2 id="town-help-title">Đêm nay mình làm gì?</h2>
+    <ol class="town-help-steps">
+      <li><b>Dạo chơi.</b> Dùng WASD / phím mũi tên hoặc nút trên màn hình. Giữ Shift để chạy. Kéo chuột để nhìn quanh.</li>
+      <li><b>Gửi một lời thương.</b> Bấm cây thông lớn ở quảng trường, viết lời chúc, chọn món trang trí rồi gửi. Món quà tự treo lên cây.</li>
+      <li><b>Hóa Ông già Noel.</b> Bấm Ông già Noel đang bay trên trời. W/S lên xuống, A/D rẽ, Space tăng tốc; kéo để nhìn quanh.</li>
+      <li><b>Mang quà đến từng nhà.</b> Khi là Ông già Noel, bấm F hoặc Ném quà. Đổi trang phục để trở lại chính mình.</li>
+    </ol>
+    <details class="town-personal-trees"><summary>Cây riêng của bạn</summary><p class="tree-small">Mở hoặc tạo cây riêng để gửi thư có ngày hẹn. Lời chúc trên cây riêng vẫn được giữ kín.</p><button type="button" id="my-trees-button" class="tree-button tree-button--quiet">Cây của tôi</button><button type="button" id="nav-create-button" class="tree-button tree-button--outline">Tạo cây riêng</button></details>
+  </dialog>
+
+  <nav id="town-destinations" class="town-destinations" aria-label="Di chuyển nhanh trong thị trấn" hidden>
+    <button type="button" id="visit-square">Quảng trường</button><button type="button" id="visit-lake">Tới hồ</button><button type="button" id="visit-park">Công viên</button>
+  </nav>
+  <section id="town-hud" class="town-hud" aria-label="Khám phá và giao quà" hidden>
+    <div class="town-hud__heading"><strong id="town-player-label"></strong><span class="town-score">Đã giao <b id="gift-score">0/106</b></span></div>
+    <p id="town-controls-hint" class="town-hud__hint"></p>
+    <p id="gift-target" class="town-hud__target"></p>
+    <p id="town-feedback" class="town-hud__feedback" role="status" aria-live="polite"></p>
+    <div class="town-hud__bottom">
+      <div id="walk-pad" class="walk-pad" role="group" aria-label="Di chuyển nhân vật">
+        <button type="button" id="walk-up" aria-label="Đi tới">↑</button><button type="button" id="walk-left" aria-label="Đi sang trái">←</button><button type="button" id="walk-down" aria-label="Đi lùi">↓</button><button type="button" id="walk-right" aria-label="Đi sang phải">→</button>
+      </div>
+      <div class="town-hud__actions">
+        <button type="button" id="camera-picker-toggle" class="town-action" aria-expanded="false" aria-controls="camera-panel" hidden>Góc nhìn 3</button>
+        <button type="button" id="throw-gift" class="town-action town-action--gift">Ném quà <span id="flight-gift-score" aria-label="Số nhà đã giao quà"></span></button>
+        <button type="button" id="town-ride" class="town-action">Lên xe Ông già Noel</button>
+        <button type="button" id="town-walk" class="town-action" hidden>Hạ cánh</button>
+        <button type="button" id="town-edit-character" class="town-action">Trang phục</button>
+        <button type="button" id="flight-controls-toggle" class="town-action" aria-expanded="false" aria-controls="reindeer-hud" hidden>Lái xe</button>
+        <button type="button" id="town-exit" class="town-action">Về cây thông <kbd>Esc</kbd></button>
+      </div>
+    </div>
+  </section>
+
+  <header id="camera-panel" class="camera-panel" aria-label="Chọn góc nhìn" hidden>
+    <div class="camera-modes" role="group" aria-label="Ba chế độ camera">
+      <button type="button" class="camera-mode is-active" data-camera-mode="free" aria-pressed="true">
+        <span>Tự do</span><kbd>0</kbd>
+      </button>
+      <button type="button" class="camera-mode" data-camera-mode="first" aria-pressed="false">
+        <span>Góc nhìn 1</span><kbd>1</kbd>
+      </button>
+      <button type="button" class="camera-mode" data-camera-mode="third" aria-pressed="false">
+        <span>Góc nhìn 3</span><kbd>3</kbd>
+      </button>
+    </div>
+    <button type="button" id="ctrl-center-look" class="flight-secondary">Đặt lại góc nhìn</button>
+  </header>
+
+  <section id="reindeer-hud" class="flight-hud" aria-label="Điều khiển xe trượt tuyết" hidden>
+    <div class="flight-dpad" role="group" aria-label="Hướng bay">
+      <button type="button" id="ctrl-up" aria-label="Bay lên (W hoặc mũi tên lên)" title="Bay lên · W">↑</button>
+      <button type="button" id="ctrl-left" aria-label="Rẽ trái (A hoặc mũi tên trái)" title="Rẽ trái · A">←</button>
+      <button type="button" id="ctrl-down" aria-label="Bay xuống (S hoặc mũi tên xuống)" title="Bay xuống · S">↓</button>
+      <button type="button" id="ctrl-right" aria-label="Rẽ phải (D hoặc mũi tên phải)" title="Rẽ phải · D">→</button>
+    </div>
+    <div class="flight-hud__actions">
+      <button type="button" id="ctrl-boost" class="flight-boost">Tăng tốc</button>
+    </div>
+  </section>
+
+  <script type="module" src="./js/scene3d.js?v=compact-flight-1"></script>
+</body>
+</html>

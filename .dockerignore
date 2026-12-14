@@ -1,0 +1,15 @@
+.git
+.venv
+node_modules
+**/__pycache__
+**/*.pyc
+.env
+.env.*
+backend/data
+backend/tests
+frontend/tests
+deploy
+hosting
+.deploy
+.wrangler
+*.log

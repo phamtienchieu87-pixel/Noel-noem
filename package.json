@@ -1,0 +1,16 @@
+{
+  "name": "christmas-town-checks",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test frontend/tests/*.test.mjs",
+    "dev:cloudflare": "wrangler dev",
+    "deploy:cloudflare": "wrangler deploy",
+    "db:migrate": "wrangler d1 migrations apply DB --remote"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0",
+    "three": "0.160.0",
+    "wrangler": "4.173.1"
+  }
+}
