@@ -1,0 +1,65 @@
+name: Deploy Noel to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.10'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          python -m pip install -r backend/requirements.txt
+
+      - name: Test frontend
+        run: npm test
+
+      - name: Test Python and Cloudflare APIs
+        run: python -m unittest discover -s backend/tests -v
+
+      - name: Build Pages bundle
+        run: |
+          npm run build:pages
+          node --check dist-pages/_worker.js
+
+      - name: Migrate D1 and deploy Pages
+        env:
+          CLOUDFLARE_ACCOUNT_ID: f42bb96f63e9acbdd66214d0661562af
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add the CLOUDFLARE_API_TOKEN repository secret with Cloudflare Pages Edit and D1 Edit permissions for the production account."
+            exit 1
+          fi
+          npm run db:migrate
+          npx --no-install wrangler pages deploy --cwd cloudflare/pages --project-name noel --branch main --commit-hash "$GITHUB_SHA" --commit-message "Automatic deployment from GitHub Actions"
+          echo "Published: https://noel-19i.pages.dev" >> "$GITHUB_STEP_SUMMARY"

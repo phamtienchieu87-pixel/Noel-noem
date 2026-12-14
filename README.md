@@ -58,7 +58,11 @@ npm run deploy:pages
 
 Không gửi token Cloudflare trong chat hoặc commit vào Git. Wrangler tự dùng phiên đăng nhập trên máy. Cơ sở dữ liệu D1 được giữ qua các lần deploy. Các file SQL đã áp dụng trong `cloudflare/migrations` không được sửa hay xóa; thêm file mới cho thay đổi tiếp theo.
 
-Hiện cập nhật bằng `npm run deploy:pages` sau khi sửa và kiểm tra mã nguồn. Lệnh tự đóng gói vào `dist-pages` trước khi xuất bản. Chưa bật tự động deploy khi push GitHub. Cấu hình Workers cũ tại `wrangler.jsonc` và lệnh `npm run deploy:cloudflare` vẫn được giữ, nhưng không cập nhật địa chỉ Pages phía trên.
+Workflow `.github/workflows/deploy-pages.yml` chạy khi push lên `main`, hoặc bấm **Run workflow** trong tab Actions của GitHub. Nó cài thư viện, chạy kiểm thử frontend và cả hai API, đóng gói, áp dụng các migration D1 còn thiếu rồi deploy lên **noel-19i.pages.dev**. Các lần chạy được xếp thứ tự để bản cũ không ghi đè bản mới.
+
+Thiết lập một lần: thêm repository secret **CLOUDFLARE_API_TOKEN** tại **GitHub → Noel-noem → Settings → Secrets and variables → Actions**. Token cần quyền **Account / Cloudflare Pages / Edit** và **Account / D1 / Edit**, giới hạn trong đúng tài khoản Cloudflare chứa dự án. Account ID đã được cấu hình trong workflow; không cần thêm secret cho nó. Không dùng token đăng nhập OAuth của Wrangler làm token CI. Khi secret chưa được thiết lập, bước deploy sẽ báo lỗi rõ ràng và website hiện tại vẫn hoạt động.
+
+Có thể deploy thủ công bằng `npm run deploy:pages`; lệnh tự đóng gói vào `dist-pages` trước khi xuất bản. Cấu hình Workers cũ tại `wrangler.jsonc` và lệnh `npm run deploy:cloudflare` vẫn được giữ, nhưng không cập nhật địa chỉ Pages phía trên.
 
 Chạy thử Cloudflare local:
 
