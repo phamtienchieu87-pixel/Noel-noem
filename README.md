@@ -2,6 +2,8 @@
 
 Giao diện HTML/Three.js và API Python FastAPI. Hướng dẫn dưới đây dùng **PowerShell trên Windows**; chạy các lệnh tại thư mục gốc dự án, nơi có `frontend`, `backend` và file README này.
 
+Website công khai: **[noel-noem.phamtienchieu87.workers.dev](https://noel-noem.phamtienchieu87.workers.dev)**. Web/API chạy trên Cloudflare Workers, lời chúc lưu trong Cloudflare D1; không cần giữ máy cá nhân bật.
+
 ## Vào thị trấn và gửi lời chúc
 
 1. Mở website: lần đầu chọn tên, trang phục (áo dạ / áo len / áo phao) và màu áo, rồi bấm **Đến quảng trường**. Có bản xem trước trang phục. Intro chưa được thêm; hiện vào thẳng bước chọn đồ.
@@ -55,6 +57,8 @@ npm run deploy:cloudflare
 ```
 
 Không gửi token Cloudflare trong chat hoặc commit vào Git. Wrangler tự dùng phiên đăng nhập trên máy. Cơ sở dữ liệu D1 được giữ qua các lần deploy. Các file SQL đã áp dụng trong `cloudflare/migrations` không được sửa hay xóa; thêm file mới cho thay đổi tiếp theo.
+
+Hiện cập nhật bằng `npm run deploy:cloudflare` sau khi sửa và kiểm tra mã nguồn. Chưa bật tự động deploy khi push GitHub.
 
 Chạy thử Cloudflare local:
 
