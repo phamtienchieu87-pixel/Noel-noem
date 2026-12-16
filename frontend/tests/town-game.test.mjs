@@ -38,6 +38,20 @@ test('every house has a decorated front tree; remote lamp posts add no point lig
     const lamp = new THREE.Group(); lamp.add(new THREE.PointLight()); return lamp;
   } });
   assert(homes.every(home => home.miniTree?.isVector3 && Number.isFinite(home.miniTree.length())));
+  const pineTransforms = group.getObjectByName('town-needle-pines');
+  for (let i = 0; i < pineTransforms.count; i++) {
+    const transform = new THREE.Matrix4();
+    pineTransforms.getMatrixAt(i, transform);
+    const { x, z } = new THREE.Vector3().setFromMatrixPosition(transform);
+    const angle = Math.atan2(x, z), radius = Math.hypot(x, z);
+    const street = Math.round(angle / (Math.PI / 4)) * Math.PI / 4;
+    assert(radius * Math.abs(Math.sin(angle - street)) > 2.8, 'Pine over a radial street');
+    assert([21, 50, 83, 132, 162].every(r => Math.abs(radius - r) > 2.85), 'Pine over a boulevard');
+    for (const home of homes) {
+      const p = home.house.worldToLocal(new THREE.Vector3(x, 0, z));
+      assert(Math.abs(p.x) * home.scale > 1.9 || p.z < 0 || p.z * home.scale > 10.7, 'Pine over a driveway');
+    }
+  }
   const instances = group.children.filter(object => object.isInstancedMesh);
   const trees = group.getObjectByName('town-needle-pines');
   assert(trees.isInstancedMesh && trees.count >= homes.length);
@@ -184,28 +198,49 @@ test('round joystick supports analog diagonals, clamps speed and releases on can
     const event = new dom.window.Event(type, { bubbles: true, cancelable: true });
     Object.assign(event, { pointerId: id, clientX: x, clientY: y, button: 0 }); joystick.dispatchEvent(event);
   };
-  pointer('pointerdown', 57, 56); assert.equal(player.stick.length(), 0);
+  pointer('pointerdown', 57, 56); assert.equal(Math.hypot(player.stick.x, player.stick.y), 0);
   pointer('pointermove', 72, 40);
-  assert(player.stick.x > 0 && player.stick.y < 0 && player.stick.length() < 1);
+  assert(player.stick.x > 0 && player.stick.y < 0 && Math.hypot(player.stick.x, player.stick.y) < 1);
   const start = player.position.clone(); player.update(.1, .1);
   const partialDistance = player.position.distanceTo(start);
   assert(partialDistance > .05 && partialDistance < .34);
-  pointer('pointermove', 300, -300); assert(Math.abs(player.stick.length() - 1) < 1e-9);
-  pointer('pointerdown', 0, 112, 2); assert.equal(player.stickPointer, 1);
+  pointer('pointermove', 300, -300); assert(Math.abs(Math.hypot(player.stick.x, player.stick.y) - 1) < 1e-9);
+  pointer('pointerdown', 0, 112, 2); assert.equal(player.stick.pointerId, 1);
   const previous = player.position.clone(); player.update(.1, .2);
   assert(Math.abs(player.position.distanceTo(previous) - .34) < 1e-6);
-  pointer('pointerup', 0, 0, 2); assert.equal(player.stickPointer, 1);
+  pointer('pointerup', 0, 0, 2); assert.equal(player.stick.pointerId, 1);
   for (const release of ['pointerup', 'pointercancel', 'lostpointercapture', 'blur', 'dialog']) {
     player.releaseInput(); pointer('pointerdown', 56, 0);
-    assert(player.stick.length() > .99);
+    assert(Math.hypot(player.stick.x, player.stick.y) > .99);
     if (release === 'blur') dom.window.dispatchEvent(new dom.window.Event('blur'));
     else if (release === 'dialog') player.openCharacter();
     else pointer(release, 56, 0);
-    assert.equal(player.stickPointer, null); assert.equal(player.stick.length(), 0);
+    assert.equal(player.stick.pointerId, null); assert.equal(Math.hypot(player.stick.x, player.stick.y), 0);
     assert.equal(el('walk-stick-knob').style.transform, ''); assert.equal(captured, null);
     const stopped = player.position.clone(); player.update(.1, .3);
     assert(player.position.equals(stopped));
   }
+  dom.window.close();
+});
+
+test('jump lands once, crouching lowers the body and boarding cancels ground movement', () => {
+  const { player, dom, state } = playerFixture(JSON.stringify({ profile: { name: 'An', role: 'villager' } }));
+  player.startOnboarding();
+  const key = (code, type = 'keydown') => dom.window.dispatchEvent(new dom.window.KeyboardEvent(type, { code }));
+  key('Space');
+  for (let i = 0; i < 7; i++) player.update(.05, i * .05);
+  assert(player.avatar.group.position.y > .8);
+  key('Space');
+  for (let i = 0; i < 9; i++) player.update(.05, .4 + i * .05);
+  assert.equal(player.avatar.group.position.y, 0);
+  key('KeyC');
+  for (let i = 0; i < 8; i++) player.update(.05, 1 + i * .05);
+  assert(player.avatar.hips.position.y < .65);
+  for (const limb of player.avatar.limbs) assert(Math.abs(limb.foot.getWorldPosition(new THREE.Vector3()).y - .09) < .025);
+  key('KeyC', 'keyup');
+  key('KeyE'); assert.equal(state.cameraMode, 'third');
+  key('Space'); assert.equal(player.jumpVelocity, 0);
+  key('KeyE'); assert(player.walking && player.santa);
   dom.window.close();
 });
 

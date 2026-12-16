@@ -7,15 +7,16 @@
     import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
     import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
     import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-    import { createSantaSleighEnsemble } from './santa-sleigh.js?v=town-final106';
+    import { createSantaSleighEnsemble } from './santa-sleigh.js?v=valley-1';
     import { SleighCameraRig } from './sleigh-camera.js?v=town-100';
-    import { bindFlightControls } from './flight-input.js?v=compact-flight-1';
+    import { bindFlightControls } from './flight-input.js?v=valley-1';
     import { WishOrnamentLayer } from './wish-ornaments.js';
     import { mountTreeExperience } from './tree-app.js?v=arrival-2';
     import { createTownTreePicker } from './town-tree-pick.js?v=arrival-2';
     import { createCottageBuilder } from './winter-cottages.js?v=town-3';
-    import { townPlots, decorateTown, batchTownGeometry, TOWN_RADIUS } from './winter-town.js?v=town-polish';
-    import { TownPlayer } from './town-player.js?v=round-walk-1';
+    import { townPlots, decorateTown, batchTownGeometry, TOWN_RADIUS } from './winter-town.js?v=valley-1';
+    import { addValley, addGroundLight } from './valley.js?v=valley-1';
+    import { TownPlayer } from './town-player.js?v=valley-1';
 
     function createBackdropTexture(topHex, midHex, botHex, auroraHex = null) {
       const canvas = document.createElement('canvas');
@@ -174,7 +175,7 @@
       const tex = new THREE.CanvasTexture(canvas);
       tex.wrapS = THREE.RepeatWrapping;
       tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(4, 4);
+      tex.repeat.set(16, 16);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
@@ -197,7 +198,7 @@
     }
 
     const backdropPresets = {
-      starlight: createBackdropTexture('#040917', '#0b1833', '#142647'),
+      starlight: createBackdropTexture('#0e1a36', '#334667', '#567499'),
       aurora: createBackdropTexture('#030914', '#081b2e', '#0f283d', 'rgba(34, 197, 94, 0.22)'),
       warmnight: createBackdropTexture('#090d1c', '#161b33', '#27243b', 'rgba(245, 158, 11, 0.14)'),
     };
@@ -211,9 +212,9 @@
     const scene = new THREE.Scene();
     scene.background = backdropPresets.starlight;
     // Sương mù đêm rất nhẹ chỉ ở chân trời xa để giữ tiền cảnh cây thông sắc nét 100%
-    scene.fog = new THREE.FogExp2(0x0a162e, 0.008);
+    scene.fog = new THREE.FogExp2(0x263855, 0.008);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 420);
+    const camera = new THREE.PerspectiveCamera(49, window.innerWidth / window.innerHeight, 0.1, 760);
     camera.position.set(0, 3.25, 9.8);
 
     const renderer = new THREE.WebGLRenderer({
@@ -263,15 +264,15 @@
     frontKeyLight.shadow.mapSize.set(2048, 2048);
     frontKeyLight.shadow.camera.near = 1;
     frontKeyLight.shadow.camera.far = 340;
-    const d = 110;
+    const d = 38;
     frontKeyLight.shadow.camera.left = -d;
     frontKeyLight.shadow.camera.right = d;
-    frontKeyLight.shadow.camera.top = 110;
-    frontKeyLight.shadow.camera.bottom = -110;
+    frontKeyLight.shadow.camera.top = d;
+    frontKeyLight.shadow.camera.bottom = -d;
     frontKeyLight.shadow.bias = -0.0002;
     frontKeyLight.shadow.normalBias = 0.018;
     frontKeyLight.shadow.camera.updateProjectionMatrix();
-    scene.add(frontKeyLight);
+    scene.add(frontKeyLight, frontKeyLight.target);
 
     // Ánh sáng phụ nhẹ bên hông để mặt tối của cây không bị đen bệt
     const leftFillLight = new THREE.DirectionalLight(0x9bc2ff, 0.78);
@@ -765,7 +766,7 @@
      * =========================================================================
      */
     const snowTex = createSnowFloorTexture();
-    const groundGeo = new THREE.CircleGeometry(125, 160);
+    const groundGeo = new THREE.CircleGeometry(TOWN_RADIUS + 55, 192);
     const groundMat = new THREE.MeshStandardMaterial({
       map: snowTex,
       roughness: 0.82,
@@ -777,6 +778,7 @@
     groundMesh.rotation.x = -Math.PI / 2;
     groundMesh.receiveShadow = true;
     scene.add(groundMesh);
+    addValley(scene, TOWN_RADIUS);
 
     // Thảm vải nhung tròn dưới gốc cây
     const skirtGeo = new THREE.CylinderGeometry(1.75, 1.85, 0.045, 48);
@@ -1115,16 +1117,19 @@
 
     // Đặt 4 cột đèn đường cổ điển quanh lối đi quảng trường
     [
-      [-4.6, -4.4],
-      [4.8, -4.2],
-      [-5.2, 4.6],
-      [5.0, 4.8],
+      [-3.6, -8.8],
+      [3.6, -8.8],
+      [-3.6, 8.8],
+      [3.6, 8.8],
     ].forEach(([lx, lz]) => {
       const lamp = createVintageLampPost();
       lamp.position.set(lx, 0, lz);
       villageGroup.add(lamp);
+      town.lamps.push({ x: lx, z: lz });
       town.obstacles.push({ x: lx, z: lz, radius: .22 });
     });
+
+    addGroundLight(scene, town.lamps);
 
     // Đặt 2 chú người tuyết cạnh lối đi trước cây thông
     const snowman1 = createSnowmanCharacter();
@@ -1165,7 +1170,7 @@
     for (let i = 0; i < bgStarsCount; i++) {
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(Math.random() * 0.88); // Chỉ phân bố phía trên đường chân trời
-      const radius = 34 + Math.random() * 24;
+      const radius = 540 + Math.random() * 60;
       bgStarsPos[i * 3] = Math.sin(phi) * Math.cos(theta) * radius;
       bgStarsPos[i * 3 + 1] = Math.cos(phi) * radius + 1.5;
       bgStarsPos[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * radius;
@@ -1174,7 +1179,7 @@
     const bgStarsMat = new THREE.PointsMaterial({
       color: 0xf8fafc,
       map: glowSpriteTex,
-      size: 0.36,
+      size: 3.3, fog: false,
       transparent: true,
       opacity: 0.9,
       depthWrite: false,
@@ -1185,19 +1190,20 @@
 
     // 9.2. Mặt trăng tròn tỏa sáng dịu trên bầu trời đêm
     const moonGroup = new THREE.Group();
-    moonGroup.position.set(-11.5, 11.2, -22);
+    const moonOffset = new THREE.Vector3(-11.5, 6.6, -26).multiplyScalar(18);
+    moonGroup.scale.setScalar(14);
     scene.add(moonGroup);
 
     const moonMesh = new THREE.Mesh(
       new THREE.SphereGeometry(1.65, 32, 32),
-      new THREE.MeshBasicMaterial({ color: 0xfff8dc })
+      new THREE.MeshBasicMaterial({ color: 0xfff8dc, fog: false })
     );
     moonGroup.add(moonMesh);
 
     const moonHalo = new THREE.Sprite(
       new THREE.SpriteMaterial({
         map: glowSpriteTex,
-        color: 0xffe9a3,
+        color: 0xffe9a3, fog: false,
         transparent: true,
         opacity: 0.65,
         blending: THREE.AdditiveBlending,
@@ -1345,7 +1351,7 @@
     // Giảm cường độ các nguồn đèn
     hemiLight.intensity = 0.35;
     frontKeyLight.intensity = 0.95;
-    leftFillLight.intensity = 0.2;
+    leftFillLight.intensity = 0.37;
     backRimLight.intensity = 0.55;
     //Giảm độ mạnh của hiệu ứng Bloom để tránh làm mờ các chi tiết nhỏ
     Object.assign(bloomPass, {
@@ -1354,11 +1360,13 @@
       threshold: 1.1
     })
     //
+    const dimmed = new Set();
     scene.traverse((object) => {
       if (!object.material) return;
       const materials = Array.isArray(object.material) ? object.material : [object.material];
       materials.forEach((material) => {
-        if (material.isMeshStandardMaterial){
+        if (material.isMeshStandardMaterial && !dimmed.has(material)) {
+          dimmed.add(material);
           material.emissiveIntensity *= 0.18;
         }
       });
@@ -1439,8 +1447,7 @@
 
         if (state.cameraMode !== 'free') {
           // Chế độ người dùng tự lái đàn tuần lộc trên bầu trời đêm
-          const turnInput = (state.keys.left ? 1 : 0) - (state.keys.right ? 1 : 0);
-          const climbInput = (state.keys.up ? 1 : 0) - (state.keys.down ? 1 : 0);
+          const { turn: turnInput, climb: climbInput } = flightControls.axes();
           isBoosting = state.keys.boost;
 
           const turnSpeed = 1.35;
@@ -1452,7 +1459,7 @@
           state.sleighRoll = THREE.MathUtils.lerp(state.sleighRoll, targetRoll, 0.12);
           state.sleighPitch = THREE.MathUtils.lerp(state.sleighPitch, targetPitch, 0.12);
 
-          const flySpeed = isBoosting ? 4.2 : 2.1;
+          const flySpeed = isBoosting ? 9 : 3.2;
           const forwardVec = new THREE.Vector3(Math.cos(state.sleighYaw), 0, -Math.sin(state.sleighYaw));
           state.sleighPos.addScaledVector(forwardVec, flySpeed * delta);
           state.sleighPos.y = THREE.MathUtils.clamp(
@@ -1519,9 +1526,18 @@
         trailGeo.attributes.position.needsUpdate = true;
       }
 
-      if (!townPlayer.walking) cameraRig.update(delta);
+      if (!townPlayer.walking) {
+        flightControls.look(delta);
+        cameraRig.update(delta);
+      }
       townPlayer.update(delta, elapsed);
       scene.fog.density = Math.max(.0015, .0048 / (1 + Math.max(0, camera.position.y - 12) / 50));
+      bgStarsSystem.position.copy(camera.position);
+      moonGroup.position.copy(camera.position).add(moonOffset);
+      // Follow the player with a small shadow frustum, snapping to reduce shimmer.
+      const anchor = townPlayer.walking ? townPlayer.position : state.cameraMode === 'free' ? controls.target : state.sleighPos;
+      frontKeyLight.target.position.set(Math.round(anchor.x), 0, Math.round(anchor.z));
+      frontKeyLight.position.set(75, 110, 90).add(frontKeyLight.target.position);
       wishLayer.update(elapsed);
 
       // 11.4. Chuyển động tuyết rơi theo gió nhẹ

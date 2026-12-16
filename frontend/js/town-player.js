@@ -1,9 +1,11 @@
 import * as THREE from 'three';
-import { canStandAt, townGroundHeight } from './winter-town.js?v=town-polish';
+import { canStandAt, townGroundHeight } from './winter-town.js?v=valley-1';
 import { GiftDelivery } from './gift-delivery.js?v=town-100';
-import { createHumanoid, THROW_RELEASE, THROW_DURATION } from './humanoid.js?v=arrival-2';
-import { OutfitPreview } from './outfit-preview.js?v=arrival-2';
+import { createHumanoid, THROW_RELEASE, THROW_DURATION } from './humanoid.js?v=valley-1';
+import { OutfitPreview } from './outfit-preview.js?v=valley-1';
 import { undoGroundLift, applyGroundLift } from './camera-grounding.js?v=town-100';
+
+import { bindJoystick, rotateView } from './virtual-joystick.js?v=valley-1';
 
 const SAVE_KEY = 'noel-town-player-v1';
 const ROLES = { santa: 'Ông già Noel', elf: 'Yêu tinh', villager: 'Cư dân' };
@@ -23,7 +25,7 @@ export class TownPlayer {
     this.position = new THREE.Vector3(0, 0, 9);
     this.cameraRay = new THREE.Raycaster();
     this.orbitGround = { lift: 0 }; this.throwAnimation = null;
-    this.keys = new Set(); this.stick = new THREE.Vector2(); this.stickPointer = null; this.lastSave = 0; this.stride = 0;
+    this.keys = new Set(); this.jumpHeight = 0; this.jumpVelocity = 0; this.crouch = 0; this.crouchId = null; this.lastSave = 0; this.stride = 0;
     this.saved = {}; this.view = null; this.targetName = '';
     try {
       const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}');
@@ -70,15 +72,17 @@ export class TownPlayer {
     const score = `${this.delivery.delivered.size}/${this.town.homes.length}`;
     this.el('gift-score').textContent = score; this.el('flight-gift-score').textContent = score;
   }
-  releaseStick() {
-    const pointerId = this.stickPointer;
-    this.stickPointer = null; this.stick.set(0, 0);
-    const joystick = this.el('walk-joystick');
-    joystick.classList.remove('is-dragging');
-    this.el('walk-stick-knob').style.transform = '';
-    if (pointerId !== null && joystick.hasPointerCapture(pointerId)) joystick.releasePointerCapture(pointerId);
+  releaseInput() {
+    this.keys.clear();
+    this.stick.reset();
+    this.crouchId = null;
+    this.el('walk-crouch').classList.remove('is-pressed');
   }
-  releaseInput() { this.keys.clear(); this.releaseStick(); }
+  get crouching() { return this.keys.has('KeyC') || this.crouchId !== null; }
+  jump() {
+    if (this.walking && !this.isDialogOpen() && !this.treeExperience.isDialogOpen()
+      && !this.jumpHeight && !this.jumpVelocity && !this.crouching) this.jumpVelocity = 5.2;
+  }
   bindUI() {
     this.el('town-play-button').addEventListener('click', () => {
       if (!this.profile) return this.openCharacter();
@@ -116,11 +120,22 @@ export class TownPlayer {
       this.enterWalk();
     });
     this.el('throw-gift').addEventListener('click', () => this.throwGift());
-    const movement = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight'];
+    const movement = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ShiftLeft', 'ShiftRight', 'KeyC', 'KeyI', 'KeyJ', 'KeyK', 'KeyL'];
     window.addEventListener('keydown', event => {
       if (!this.active || this.isDialogOpen() || this.treeExperience.isDialogOpen()
         || event.target?.closest?.('input,textarea,select,[contenteditable="true"]')) return;
-      if (event.code === 'KeyF' && this.santa) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.code === 'KeyE' && this.profile) {
+        event.preventDefault();
+        if (!event.repeat) {
+          if (!this.walking) this.enterWalk();
+          else if (this.santa) this.ride();
+          else this.flightControls.setMode('third');
+        }
+      } else if (this.walking && event.code === 'Space') {
+        event.preventDefault();
+        if (!event.repeat) this.jump();
+      } else if (event.code === 'KeyF' && this.santa) {
         event.preventDefault(); if (!event.repeat) this.throwGift();
       } else if (this.walking && event.code === 'Escape') {
         event.preventDefault(); this.exit();
@@ -131,29 +146,21 @@ export class TownPlayer {
     window.addEventListener('keyup', event => { this.keys.delete(event.code); });
     window.addEventListener('blur', () => { this.releaseInput(); this.save(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { this.releaseInput(); this.save(); } });
-    const joystick = this.el('walk-joystick');
-    const moveStick = event => {
-      if (event.pointerId !== this.stickPointer) return;
-      const rect = joystick.getBoundingClientRect();
-      const radius = Math.min(rect.width, rect.height) * .3;
-      if (!radius) return;
-      const offset = new THREE.Vector2(event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2);
-      offset.clampLength(0, radius);
-      const amount = offset.length() / radius;
-      // A small dead zone prevents accidental drift; the rim gives full walking speed.
-      this.stick.copy(offset).normalize().multiplyScalar(Math.max(0, (amount - .12) / .88));
-      this.el('walk-stick-knob').style.transform = `translate(${offset.x}px, ${offset.y}px)`;
-    };
-    joystick.addEventListener('pointerdown', event => {
-      if (!this.walking || this.isDialogOpen() || this.treeExperience.isDialogOpen()
-        || this.stickPointer !== null || event.button !== 0) return;
+    const canMove = () => this.walking && !this.isDialogOpen() && !this.treeExperience.isDialogOpen();
+    this.stick = bindJoystick(this.el('walk-joystick'), canMove);
+    this.el('walk-jump').addEventListener('click', () => this.jump());
+    const crouch = this.el('walk-crouch');
+    crouch.addEventListener('pointerdown', event => {
+      if (!canMove() || event.button !== 0 || this.crouchId !== null) return;
       event.preventDefault();
-      this.stickPointer = event.pointerId;
-      joystick.setPointerCapture(event.pointerId); joystick.classList.add('is-dragging'); moveStick(event);
+      this.crouchId = event.pointerId;
+      crouch.setPointerCapture(event.pointerId);
+      crouch.classList.add('is-pressed');
     });
-    joystick.addEventListener('pointermove', moveStick);
-    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) joystick.addEventListener(type, event => {
-      if (event.pointerId === this.stickPointer) this.releaseStick();
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) crouch.addEventListener(type, event => {
+      if (this.crouchId !== event.pointerId) return;
+      this.crouchId = null;
+      crouch.classList.remove('is-pressed');
     });
   }
   openCharacter() {
@@ -199,19 +206,20 @@ export class TownPlayer {
         minPolarAngle: this.controls.minPolarAngle, maxPolarAngle: this.controls.maxPolarAngle };
     }
     if (!this.avatar) this.createAvatar();
+    this.jumpHeight = this.jumpVelocity = this.crouch = 0;
     this.walking = true; this.avatar.group.visible = true; this.releaseInput();
     this.position.y = townGroundHeight(this.position, this.town);
     this.avatar.group.position.copy(this.position);
     const { controls, camera } = this;
     // Xóa quán tính của góc cũ trước khi đặt camera theo nhân vật.
     const damping = controls.enableDamping; controls.enableDamping = false; controls.autoRotate = false; controls.update(); controls.enableDamping = damping;
-    controls.enabled = true; controls.enablePan = false; controls.minDistance = 2.3; controls.maxDistance = 9;
+    controls.enabled = true; controls.enablePan = false; controls.minDistance = 2.3; controls.maxDistance = 14;
     controls.minPolarAngle = .1; controls.maxPolarAngle = Math.PI * .88;
     this.orbitGround.lift = 0;
     controls.target.copy(this.position).add(new THREE.Vector3(0, 1.65, 0));
     const behind = this.position.clone().setY(0).normalize();
     if (!behind.lengthSq()) behind.set(0, 0, 1);
-    camera.position.copy(this.position).addScaledVector(behind, 6.5).add(new THREE.Vector3(0, 2.6, 0));
+    camera.position.copy(this.position).addScaledVector(behind, 7.6).add(new THREE.Vector3(0, 2.6, 0));
     this.avatar.group.rotation.y = Math.atan2(-behind.x, -behind.z);
     controls.update(); applyGroundLift(camera, controls, this.orbitGround); this.resolveCamera();
     this.treeExperience.setFlightMode('walk'); this.syncUI(); this.save();
@@ -255,7 +263,7 @@ export class TownPlayer {
     if (!spot || !canStandAt(spot.point, this.town)) return;
     this.throwAnimation = null; this.releaseInput(); this.position.copy(spot.point); this.enterWalk();
     const behind = spot.point.clone().sub(spot.look).normalize();
-    this.camera.position.copy(this.position).addScaledVector(behind, 6.5).add(new THREE.Vector3(0, 2.6, 0));
+    this.camera.position.copy(this.position).addScaledVector(behind, 7.6).add(new THREE.Vector3(0, 2.6, 0));
     this.avatar.group.rotation.y = Math.atan2(-behind.x, -behind.z);
     this.controls.update(); this.resolveCamera(); this.save();
   }
@@ -315,14 +323,22 @@ export class TownPlayer {
     if (this.throwAnimation && !paused) this.throwAnimation.time += delta;
     if (this.walking) {
       undoGroundLift(this.camera, this.controls, this.orbitGround);
+      rotateView(this.camera, this.controls.target, this.keys, delta);
       const held = code => this.keys.has(code);
+      const dt = paused ? 0 : delta;
+      if (this.jumpVelocity || this.jumpHeight) {
+        this.jumpHeight = Math.max(0, this.jumpHeight + (this.jumpVelocity - 7 * dt) * dt);
+        this.jumpVelocity = this.jumpHeight ? this.jumpVelocity - 14 * dt : 0;
+      }
+      const low = this.crouching && !this.jumpHeight;
+      this.crouch = THREE.MathUtils.damp(this.crouch, low ? 1 : 0, 14, dt);
       const forwardInput = Number(held('KeyW') || held('ArrowUp')) - Number(held('KeyS') || held('ArrowDown')) - this.stick.y;
       const sideInput = Number(held('KeyD') || held('ArrowRight')) - Number(held('KeyA') || held('ArrowLeft')) + this.stick.x;
       const forward = new THREE.Vector3(); this.camera.getWorldDirection(forward); forward.y = 0; forward.normalize();
       const right = forward.clone().cross(new THREE.Vector3(0, 1, 0));
       const direction = forward.multiplyScalar(forwardInput).addScaledVector(right, sideInput);
-      const running = held('ShiftLeft') || held('ShiftRight');
-      const speed = (running ? 6 : 3.4) * (this.throwAnimation ? .22 : 1);
+      const running = !low && (held('ShiftLeft') || held('ShiftRight'));
+      const speed = (low ? 1.45 : running ? 6 : 3.4) * (this.throwAnimation ? .22 : 1);
       direction.clampLength(0, 1);
       const previous = this.position.clone();
       for (const axis of ['x', 'z']) {
@@ -331,11 +347,20 @@ export class TownPlayer {
       }
       const moving = this.position.distanceToSquared(previous) > 1e-8;
       this.position.y = townGroundHeight(this.position, this.town);
-      if (moving) { if (!this.throwAnimation) this.avatar.group.rotation.y = Math.atan2(direction.x, direction.z); this.stride += delta * speed * 3; }
+      if (moving) {
+        if (!this.throwAnimation) {
+          const facing = this.avatar.group.rotation;
+          const turn = Math.atan2(direction.x, direction.z) - facing.y;
+          facing.y += Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - Math.exp(-16 * delta));
+        }
+        this.stride += this.position.distanceTo(previous) * (running ? 2.5 : low ? 5 : 3.6);
+      }
       this.avatar.group.position.copy(this.position);
+      this.avatar.group.position.y += this.jumpHeight;
       this.avatar.animate({ stride: this.stride, moving, running, elapsed,
+        crouch: this.crouch, air: Math.min(1, this.jumpHeight * 1.5),
         throwTime: this.throwAnimation?.walking ? this.throwAnimation.time : null });
-      const target = this.position.clone().add(new THREE.Vector3(0, 1.65, 0));
+      const target = this.position.clone().add(new THREE.Vector3(0, 1.65 + this.jumpHeight * .35 - this.crouch * .27, 0));
       this.camera.position.add(target.clone().sub(this.controls.target));
       this.controls.target.copy(target); this.controls.update(delta);
       applyGroundLift(this.camera, this.controls, this.orbitGround);

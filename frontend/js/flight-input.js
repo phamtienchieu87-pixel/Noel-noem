@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 
+import { bindJoystick, rotateView } from './virtual-joystick.js?v=valley-1';
+
 export function bindFlightControls({ state, cameraRig, camera, renderer,
   container, santaEnsemble, santaTrailSystem, onScenePick = () => false,
   onSceneHover = () => false, onModeChange = () => {}, isInterfaceOpen = () => false,
@@ -15,8 +17,22 @@ export function bindFlightControls({ state, cameraRig, camera, renderer,
     KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', Space: 'boost',
   };
   const heldCodes = new Set();
-  const heldPointers = new Map();
-  const holdButtons = new Map();
+  const stick = bindJoystick(document.getElementById('flight-joystick'), () =>
+    !hud.hidden && state.cameraMode !== 'free' && !isInterfaceOpen() && !isInputBlocked());
+  const boost = document.getElementById('ctrl-boost');
+  const boosters = new Set();
+  function axes() {
+    const keys = state.keys;
+    return {
+      turn: THREE.MathUtils.clamp(Number(keys.left) - Number(keys.right) - stick.x, -1, 1),
+      climb: THREE.MathUtils.clamp(Number(keys.up) - Number(keys.down) - stick.y, -1, 1),
+    };
+  }
+  function look(dt) {
+    if (state.cameraMode !== 'free' && !isInterfaceOpen()) {
+      rotateView(camera, cameraRig.controls.target, heldCodes, dt, state.cameraMode === 'first' ? cameraRig : null);
+    }
+  }
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   let pointerDown = null;
@@ -25,13 +41,14 @@ export function bindFlightControls({ state, cameraRig, camera, renderer,
   function syncKeys() {
     for (const key of Object.keys(state.keys)) {
       state.keys[key] = [...heldCodes].some((code) => codes[code] === key)
-        || [...heldPointers.values()].includes(key);
-      holdButtons.get(key)?.classList.toggle('is-pressed', state.keys[key]);
+        || (key === 'boost' && boosters.size > 0);
     }
+    boost.classList.toggle('is-pressed', Boolean(state.keys.boost));
   }
   function releaseInput() {
     heldCodes.clear();
-    heldPointers.clear();
+    boosters.clear();
+    stick.reset();
     lookPointer = null;
     pointerDown = null;
     syncKeys();
@@ -112,7 +129,8 @@ export function bindFlightControls({ state, cameraRig, camera, renderer,
       if (!event.repeat) setMode(shortcut);
       return;
     }
-    if (state.cameraMode === 'free' || !codes[event.code]) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!codes[event.code] && !['KeyI', 'KeyJ', 'KeyK', 'KeyL'].includes(event.code)) return;
     event.preventDefault();
     heldCodes.add(event.code);
     syncKeys();
@@ -127,27 +145,17 @@ export function bindFlightControls({ state, cameraRig, camera, renderer,
     if (document.hidden) releaseInput();
   });
 
-  for (const [id, key] of Object.entries({
-    'ctrl-left': 'left', 'ctrl-right': 'right', 'ctrl-up': 'up',
-    'ctrl-down': 'down', 'ctrl-boost': 'boost',
-  })) {
-    const button = document.getElementById(id);
-    holdButtons.set(key, button);
-    button.addEventListener('pointerdown', (event) => {
-      if (state.cameraMode === 'free') return;
-      event.preventDefault();
-      heldPointers.set(event.pointerId, key);
-      button.setPointerCapture(event.pointerId);
-      syncKeys();
-    });
-    const endHold = (event) => {
-      heldPointers.delete(event.pointerId);
-      syncKeys();
-    };
-    button.addEventListener('pointerup', endHold);
-    button.addEventListener('pointercancel', endHold);
-    button.addEventListener('lostpointercapture', endHold);
-  }
+  boost.addEventListener('pointerdown', event => {
+    if (hud.hidden || state.cameraMode === 'free' || event.button !== 0 || isInterfaceOpen()) return;
+    event.preventDefault();
+    boosters.add(event.pointerId);
+    boost.setPointerCapture(event.pointerId);
+    syncKeys();
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) boost.addEventListener(type, event => {
+    boosters.delete(event.pointerId);
+    syncKeys();
+  });
 
   function overSanta(x, y) {
     if (!state.santaEnabled) return false;
@@ -190,5 +198,5 @@ export function bindFlightControls({ state, cameraRig, camera, renderer,
   canvas.addEventListener('pointercancel', endLook);
   canvas.addEventListener('lostpointercapture', endLook);
   updateUI();
-  return { setMode, releaseInput };
+  return { setMode, releaseInput, axes, look };
 }

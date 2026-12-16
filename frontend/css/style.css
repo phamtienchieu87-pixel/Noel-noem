@@ -124,16 +124,6 @@ kbd { font-family: inherit; font-size: 10px; opacity: 0.7; }
   padding: 10px;
   border-radius: 16px;
 }
-.flight-hud__info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
-.flight-hud__eyebrow { font-size: 8px; letter-spacing: 0.12em; color: #bcad90; }
-.flight-hud__info strong { font-size: 12px; font-weight: 600; }
-.flight-hud__speed { color: #9dab9b; font-size: 10px; }
-.flight-dpad { display: grid; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(2, 34px); gap: 4px; }
-.flight-dpad button { border: 1px solid #ffffff26; border-radius: 9px; background: #ffffff0b; color: #e8e1d3; font: inherit; cursor: pointer; touch-action: none; }
-#ctrl-up { grid-column: 2; }
-#ctrl-left { grid-column: 1; grid-row: 2; }
-#ctrl-down { grid-column: 2; grid-row: 2; }
-#ctrl-right { grid-column: 3; grid-row: 2; }
 .flight-hud__actions { display: flex; flex-direction: column; gap: 6px; }
 .flight-boost, .flight-secondary, .flight-home {
   border: 1px solid #ffffff26;
@@ -145,24 +135,18 @@ kbd { font-family: inherit; font-size: 10px; opacity: 0.7; }
   font-size: 10px;
   cursor: pointer;
 }
-.flight-boost { background: #c5964426; border-color: #c5964466; color: #f1d299; touch-action: none; }
+.flight-boost { min-height: 44px; font-size: 12px; background: #c5964426; border-color: #c5964466; color: #f1d299; touch-action: none; }
 .flight-boost kbd { margin-left: 7px; }
 .flight-home { padding: 9px; font-size: 18px; }
-.flight-dpad button:hover, .flight-secondary:hover, .flight-home:hover { background: #ffffff1a; }
-.flight-dpad button.is-pressed, .flight-boost.is-pressed { background: #d6b677; color: #28241b; }
+.flight-secondary:hover, .flight-home:hover { background: #ffffff1a; }
+.flight-boost.is-pressed { background: #d6b677; color: #28241b; }
 .camera-mode:focus-visible, .flight-hud button:focus-visible { outline: 2px solid #e7c587; outline-offset: 3px; }
 
 @media (max-width: 600px) {
   .camera-panel, .flight-hud { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 108px); }
   .camera-mode { gap: 5px; font-size: 11px; }
   .flight-hud { gap: 10px; padding: 10px; }
-  .flight-hud__info { flex-basis: calc(100% - 50px); }
-  .flight-hud__info strong { font-size: 11px; }
-  .flight-hud__eyebrow { font-size: 7px; }
-  .flight-home { order: 1; }
-  .flight-dpad { order: 2; }
-  .flight-hud__actions { order: 3; flex: 1; }
-  .flight-hud__actions button { min-height: 32px; }
+  .flight-hud__actions button { min-height: 44px; }
 }
 @media (max-height: 500px) and (min-width: 601px) {
   .camera-panel { padding: 6px; }

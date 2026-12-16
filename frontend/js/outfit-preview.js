@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createHumanoid } from './humanoid.js?v=arrival-2';
+import { createHumanoid } from './humanoid.js?v=valley-1';
 
 // Chỉ vẽ khi tủ đồ mở; dùng cùng mẫu người và trang phục với nhân vật trong thị trấn.
 export class OutfitPreview {

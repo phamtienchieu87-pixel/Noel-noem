@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/style.css?v=compact-flight-1" />
+  <link rel="stylesheet" href="./css/style.css?v=valley-1" />
   <link rel="stylesheet" href="./css/tree-app.css" />
-  <link rel="stylesheet" href="./css/town-game.css?v=round-walk-1" />
+  <link rel="stylesheet" href="./css/town-game.css?v=valley-1" />
   <meta name="api-base" content="" />
   <script type="importmap">
     {
@@ -202,9 +202,9 @@
     <button type="button" class="tree-dialog__close" data-close-dialog aria-label="Đóng">×</button>
     <p class="tree-eyebrow">MỘT VÒNG THỊ TRẤN</p><h2 id="town-help-title">Đêm nay mình làm gì?</h2>
     <ol class="town-help-steps">
-      <li><b>Dạo chơi.</b> Dùng WASD / phím mũi tên hoặc nút trên màn hình. Giữ Shift để chạy. Kéo chuột để nhìn quanh.</li>
+      <li><b>Dạo chơi.</b> WASD, phím mũi tên hoặc cần tròn để đi. Giữ Shift để chạy, Space để nhảy, giữ C để ngồi thấp. Kéo hoặc dùng I/J/K/L để nhìn quanh.</li>
       <li><b>Gửi một lời thương.</b> Bấm cây thông lớn ở quảng trường, viết lời chúc, chọn món trang trí rồi gửi. Món quà tự treo lên cây.</li>
-      <li><b>Hóa Ông già Noel.</b> Bấm Ông già Noel đang bay trên trời. W/S lên xuống, A/D rẽ, Space tăng tốc; kéo để nhìn quanh.</li>
+      <li><b>Hóa Ông già Noel.</b> Bấm Ông già Noel hoặc nhấn E để lên xe và hạ cánh. W/S lên xuống, A/D rẽ, Space tăng tốc. Nhấn 1 hoặc 3 để đổi góc nhìn.</li>
       <li><b>Mang quà đến từng nhà.</b> Khi là Ông già Noel, bấm F hoặc Ném quà. Đổi trang phục để trở lại chính mình.</li>
     </ol>
     <details class="town-personal-trees"><summary>Cây riêng của bạn</summary><p class="tree-small">Mở hoặc tạo cây riêng để gửi thư có ngày hẹn. Lời chúc trên cây riêng vẫn được giữ kín.</p><button type="button" id="my-trees-button" class="tree-button tree-button--quiet">Cây của tôi</button><button type="button" id="nav-create-button" class="tree-button tree-button--outline">Tạo cây riêng</button></details>
@@ -226,6 +226,8 @@
         </button>
       </div>
       <div class="town-hud__actions">
+        <button type="button" id="walk-jump" class="town-action walk-move" title="Nhảy (Space)">Nhảy</button>
+        <button type="button" id="walk-crouch" class="town-action walk-move" title="Giữ để ngồi thấp (C)">Ngồi</button>
         <button type="button" id="camera-picker-toggle" class="town-action" aria-expanded="false" aria-controls="camera-panel" hidden>Góc nhìn 3</button>
         <button type="button" id="throw-gift" class="town-action town-action--gift">Ném quà <span id="flight-gift-score" aria-label="Số nhà đã giao quà"></span></button>
         <button type="button" id="town-ride" class="town-action">Lên xe Ông già Noel</button>
@@ -253,17 +255,17 @@
   </header>
 
   <section id="reindeer-hud" class="flight-hud" aria-label="Điều khiển xe trượt tuyết" hidden>
-    <div class="flight-dpad" role="group" aria-label="Hướng bay">
-      <button type="button" id="ctrl-up" aria-label="Bay lên (W hoặc mũi tên lên)" title="Bay lên · W">↑</button>
-      <button type="button" id="ctrl-left" aria-label="Rẽ trái (A hoặc mũi tên trái)" title="Rẽ trái · A">←</button>
-      <button type="button" id="ctrl-down" aria-label="Bay xuống (S hoặc mũi tên xuống)" title="Bay xuống · S">↓</button>
-      <button type="button" id="ctrl-right" aria-label="Rẽ phải (D hoặc mũi tên phải)" title="Rẽ phải · D">→</button>
+    <div class="walk-pad">
+      <button type="button" id="flight-joystick" class="walk-stick" aria-label="Hướng bay, kéo cần tròn hoặc dùng WASD">
+        <span class="walk-stick__marks" aria-hidden="true"><span>⌃</span><span>›</span><span>⌄</span><span>‹</span></span>
+        <span class="walk-stick__knob" aria-hidden="true"></span>
+      </button>
     </div>
     <div class="flight-hud__actions">
       <button type="button" id="ctrl-boost" class="flight-boost">Tăng tốc</button>
     </div>
   </section>
 
-  <script type="module" src="./js/scene3d.js?v=round-walk-1"></script>
+  <script type="module" src="./js/scene3d.js?v=valley-1"></script>
 </body>
 </html>

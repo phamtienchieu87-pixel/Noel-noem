@@ -1,10 +1,16 @@
 import * as THREE from 'three';
 
-export const TOWN_RADIUS = 98;
-export const LAKE = { x: -48, z: 38, rx: 10.5, rz: 7.5 };
-export const PARK = { x: 44, z: -38, radius: 9.5 };
-const RINGS = [{ radius: 22, count: 12 }, { radius: 41, count: 18 }, { radius: 60, count: 32 }, { radius: 80, count: 50 }];
-const ROADS = [16, 34, 53, 73];
+export const TOWN_RADIUS = 170;
+export const LAKE = { x: -104, z: 43, rx: 10.5, rz: 7.5 };
+export const PARK = { x: 104, z: -43, radius: 9.5 };
+const RINGS = [32, 61, 94, 143];
+const ROADS = RINGS.map(radius => radius - 11).concat(162);
+const STREET_COUNT = 8;
+const SECTOR = 2 * Math.PI / STREET_COUNT;
+const streetDistance = (x, z) => {
+  const angle = Math.atan2(x, z);
+  return Math.hypot(x, z) * Math.abs(Math.sin(angle - Math.round(angle / SECTOR) * SECTOR));
+};
 function natureReserve(x, z, margin = 0) {
   return ((x - LAKE.x) / (LAKE.rx + margin)) ** 2 + ((z - LAKE.z) / (LAKE.rz + margin)) ** 2 < 1
     || Math.hypot(x - PARK.x, z - PARK.z) < PARK.radius + margin;
@@ -12,12 +18,21 @@ function natureReserve(x, z, margin = 0) {
 
 export function townPlots() {
   const colors = [0x694832, 0x744443, 0x4c594d, 0x5c4839];
-  return RINGS.flatMap(({ radius, count }, ring) => Array.from({ length: count }, (_, index) => {
-    const angle = (index + (ring ? .5 : .25)) / count * Math.PI * 2;
-    return { id: `town-${ring}-${index}`, x: Math.sin(angle) * radius, z: Math.cos(angle) * radius,
-      wall: colors[index % colors.length], roof: 0x303b3c, porch: ring === 0 && index % 4 === 0, ring };
-  })).filter(plot => Math.hypot(plot.x - LAKE.x, plot.z - LAKE.z) > 16.5
-    && Math.hypot(plot.x - PARK.x, plot.z - PARK.z) > 14.5);
+  // Preserve delivery IDs, including the six gaps from the original lake and park.
+  return RINGS.flatMap((radius, ring) => {
+    const ids = Array.from({ length: [12, 18, 32, 50][ring] }, (_, i) => i)
+      .filter(i => ring !== 2 || ![10, 11, 12, 26, 27, 28].includes(i));
+    const plots = [];
+    for (let sector = 0; sector < STREET_COUNT; sector++) {
+      const block = ids.slice(Math.floor(sector * ids.length / STREET_COUNT), Math.floor((sector + 1) * ids.length / STREET_COUNT));
+      block.forEach((index, lot) => {
+        const angle = (sector + (lot + .5) / block.length) * SECTOR;
+        plots.push({ id: `town-${ring}-${index}`, x: Math.sin(angle) * radius, z: Math.cos(angle) * radius,
+          wall: colors[index % colors.length], roof: 0x303b3c, porch: ring === 0 && index % 4 === 0, ring });
+      });
+    }
+    return plots;
+  });
 }
 
 function pavingTextures() {
@@ -98,50 +113,62 @@ export function decorateTown({ group, homes, createLamp, needleMap = null, needl
     for (let i = 0; i < pos.count; i++) { point.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld); uv.setXY(i, point.x / 2.4, point.z / 2.4); }
     mesh.receiveShadow = true; group.add(mesh); return mesh;
   }
-  for (const radius of ROADS) for (let segment = 0; segment < 192; segment++) {
-    const angle = (segment + .5) / 192 * Math.PI * 2;
-    if (natureReserve(Math.cos(angle) * radius, Math.sin(angle) * radius, 1.8)) continue;
-    paved(new THREE.RingGeometry(radius - 1.6, radius + 1.6, 1, 1, segment / 192 * Math.PI * 2, Math.PI * 2 / 192 + .001),
-      new THREE.Vector3(0, .012, 0), new THREE.Euler(-Math.PI / 2, 0, 0));
+  for (const radius of ROADS) {
+    paved(new THREE.RingGeometry(radius - 1.6, radius + 1.6, 320),
+      new THREE.Vector3(0, .018, 0), new THREE.Euler(-Math.PI / 2, 0, 0));
   }
-  for (let i = 0; i < 8; i++) {
-    const angle = i * Math.PI / 4;
-    for (let segment = 0; segment < 42; segment++) {
-      const radius = 7 + segment * 2;
-      const x = Math.sin(angle) * radius, z = Math.cos(angle) * radius;
-      if (!natureReserve(x, z, 1.8)) paved(new THREE.PlaneGeometry(3.1, 2.05), new THREE.Vector3(x, .014, z), new THREE.Euler(-Math.PI / 2, 0, angle));
-    }
+  const flat = new THREE.Euler(-Math.PI / 2, 0, 0);
+  paved(new THREE.RingGeometry(2.55, 7.25, 128), new THREE.Vector3(0, .019, 0), flat);
+  for (const radius of [2.56, 2.84, 6.83, 7.18]) {
+    const border = new THREE.Mesh(new THREE.RingGeometry(radius - .05, radius + .05, 128), stoneMat);
+    border.rotation.copy(flat); border.position.y = .025; border.receiveShadow = true; group.add(border);
   }
+  const length = ROADS.at(-1) - 6;
+  for (let i = 0; i < STREET_COUNT; i++) {
+    const angle = i * SECTOR;
+    paved(new THREE.PlaneGeometry(3.1, length), new THREE.Vector3(Math.sin(angle) * (6 + length / 2), .02,
+      Math.cos(angle) * (6 + length / 2)), new THREE.Euler(-Math.PI / 2, 0, angle));
+  }
+  const curbCount = Math.floor((ROADS.at(-1) - 7.25) / .85);
   const dummy = new THREE.Object3D();
-  const curb = new THREE.InstancedMesh(new THREE.BoxGeometry(.42, .08, .24), stoneMat, 16 * 31);
+  const curb = new THREE.InstancedMesh(new THREE.BoxGeometry(.19, .075, .83), stoneMat, 16 * curbCount);
   let curbIndex = 0;
-  for (let street = 0; street < 8; street++) for (const side of [-1, 1]) for (let i = 0; i < 31; i++) {
-    const angle = street * Math.PI / 4, radius = 10 + i * 2.5;
+  for (let street = 0; street < 8; street++) for (const side of [-1, 1]) for (let i = 0; i < curbCount; i++) {
+    const angle = street * Math.PI / 4, radius = 7.6 + i * .85;
     dummy.position.set(Math.sin(angle) * radius + Math.cos(angle) * side * 1.68, .045,
       Math.cos(angle) * radius - Math.sin(angle) * side * 1.68);
-    if (natureReserve(dummy.position.x, dummy.position.z, 2)) continue;
+    if (ROADS.some(r => Math.abs(r - radius) < 2)) continue;
     dummy.rotation.set(0, angle, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); curb.setMatrixAt(curbIndex++, dummy.matrix);
   }
   curb.count = curbIndex;
   group.add(curb);
   const treePositions = [];
+  const streetOffset = (p, place) => Math.abs(p.x * place.z - p.z * place.x) / Math.hypot(place.x, place.z);
   homes.forEach(home => {
-    const origin = home.house.localToWorld(new THREE.Vector3(-home.width * .68, 0, home.depth / 2 + .9));
+    // Pick the side of the porch furthest from a radial street, clear of its driveway.
+    const candidates = [-1, 1].map(side => home.house.localToWorld(
+      new THREE.Vector3(side * (home.width / 2 + .86), 0, home.depth / 2 + 1.2)));
+    const origin = candidates.sort((a, b) => streetDistance(b.x, b.z) - streetDistance(a.x, a.z))[0];
     home.miniTree = origin.clone(); treePositions.push({ position: origin, scale: 1 });
     obstacles.push({ x: origin.x, z: origin.z, radius: .85 });
     const forward = new THREE.Vector3(0, 0, 1).applyQuaternion(home.house.quaternion);
-    paved(new THREE.PlaneGeometry(1.25, home.ring ? 4.5 : 3.4),
-      home.house.position.clone().addScaledVector(forward, home.depth * home.scale / 2 + 2).setY(.016), new THREE.Euler(-Math.PI / 2, 0, -home.house.rotation.y));
+    const start = home.depth * home.scale / 2, end = RINGS[home.ring] - ROADS[home.ring] - 1.55;
+    paved(new THREE.PlaneGeometry(1.25, end - start),
+      home.house.position.clone().addScaledVector(forward, (start + end) / 2).setY(.022),
+      new THREE.Euler(-Math.PI / 2, 0, Math.atan2(forward.x, forward.z)));
   });
   for (let i = 0; i < 12; i++) {
-    const angle = (i + .25) / 12 * Math.PI * 2;
+    const angle = (i + .5) / 12 * Math.PI * 2;
     const position = new THREE.Vector3(PARK.x + Math.cos(angle) * 8.2, 0, PARK.z + Math.sin(angle) * 8.2);
-    treePositions.push({ position, scale: 1.05 + i % 3 * .17 }); obstacles.push({ x: position.x, z: position.z, radius: 1 });
+    if (Math.hypot(position.x, position.z) > Math.hypot(PARK.x, PARK.z) && streetOffset(position, PARK) < 2.3) continue;
+    treePositions.push({ position, scale: .94 + i % 3 * .08 }); obstacles.push({ x: position.x, z: position.z, radius: 1 });
   }
   for (let i = 0; i < 18; i++) {
     const angle = i / 18 * Math.PI * 2;
-    const position = new THREE.Vector3(LAKE.x + Math.cos(angle) * LAKE.rx * 1.43, 0, LAKE.z + Math.sin(angle) * LAKE.rz * 1.52);
+    const position = new THREE.Vector3(LAKE.x + Math.cos(angle) * LAKE.rx * 1.55, 0, LAKE.z + Math.sin(angle) * LAKE.rz * 1.6);
     if (Math.abs(angle) < .5 || angle > Math.PI * 2 - .5) continue;
+    if (Math.hypot(position.x, position.z) > Math.hypot(LAKE.x, LAKE.z) && streetOffset(position, LAKE) < 2.6) continue;
+    if (ROADS.some(r => Math.abs(r - Math.hypot(position.x, position.z)) < 3.4)) continue;
     if (!canStandAt(position, { homes, obstacles, radius: TOWN_RADIUS })) continue;
     treePositions.push({ position, scale: .95 + i % 3 * .17 }); obstacles.push({ x: position.x, z: position.z, radius: 1 });
   }
@@ -170,14 +197,15 @@ export function decorateTown({ group, homes, createLamp, needleMap = null, needl
   group.add(trees, trunks, bulbs);
   const lampTemplate = createLamp(); const lights = [];
   lampTemplate.traverse(object => { if (object.isPointLight) lights.push(object); }); lights.forEach(light => light.removeFromParent());
-  function lampAt(x, z) { const lamp = lampTemplate.clone(); lamp.position.set(x, 0, z); group.add(lamp); obstacles.push({ x, z, radius: .23 }); }
-  for (const radius of [13, 31, 50, 70, 90]) for (let i = 0; i < 12; i++) {
+  const lamps = [];
+  function lampAt(x, z) { lamps.push({ x, z }); const lamp = lampTemplate.clone(); lamp.position.set(x, 0, z); group.add(lamp); obstacles.push({ x, z, radius: .23 }); }
+  for (const radius of ROADS.map(r => r - 2.4)) for (let i = 0; i < 12; i++) {
     const angle = (i + .2) / 12 * Math.PI * 2;
     const x = Math.sin(angle) * radius, z = Math.cos(angle) * radius;
-    if (Math.hypot(x - LAKE.x, z - LAKE.z) > 14 && Math.hypot(x - PARK.x, z - PARK.z) > 11) lampAt(x, z);
+    if (streetDistance(x, z) > 2 && Math.hypot(x - LAKE.x, z - LAKE.z) > 14 && Math.hypot(x - PARK.x, z - PARK.z) > 11) lampAt(x, z);
   }
   const wireMat = new THREE.MeshStandardMaterial({ color: 0x3b4036, roughness: .9 });
-  const streetBulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(.065, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffd69a }), 8 * 4 * 9);
+  const streetBulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(.065, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffd69a }), STREET_COUNT * ROADS.length * 9);
   let streetIndex = 0;
   for (const radius of ROADS) for (let i = 0; i < 8; i++) {
     const angle = i * Math.PI / 4, center = new THREE.Vector3(Math.sin(angle) * radius, 0, Math.cos(angle) * radius);
@@ -195,7 +223,15 @@ export function decorateTown({ group, homes, createLamp, needleMap = null, needl
   streetBulbs.count = streetIndex;
   group.add(streetBulbs);
   addLandmarks({ group, paved, woodMat, stoneMat, obstacles, lampAt });
-  return { homes, obstacles, radius: TOWN_RADIUS, lake: LAKE, park: PARK };
+  // Connect both landmarks to the outer boulevard.
+  for (const place of [LAKE, PARK]) {
+    const angle = Math.atan2(place.x, place.z);
+    const start = Math.hypot(place.x, place.z) + (place === LAKE ? 12.4 : 6.25);
+    const end = ROADS[3] - 1.55;
+    paved(new THREE.PlaneGeometry(1.8, end - start), new THREE.Vector3(Math.sin(angle) * (start + end) / 2,
+      .044, Math.cos(angle) * (start + end) / 2), new THREE.Euler(-Math.PI / 2, 0, angle));
+  }
+  return { homes, obstacles, lamps, radius: TOWN_RADIUS, lake: LAKE, park: PARK };
 }
 
 function frostTexture(ice = false) {
@@ -256,7 +292,7 @@ function addLandmarks({ group, paved, woodMat, stoneMat, obstacles, lampAt }) {
   }
   lampAt(LAKE.x + LAKE.rx + 4, LAKE.z + 2); lampAt(LAKE.x + LAKE.rx + 4, LAKE.z - 2);
   const pierLight = new THREE.PointLight(0xffcf95, 2.3, 11, 1.7); pierLight.position.set(LAKE.x + LAKE.rx + 2, 2.6, LAKE.z); group.add(pierLight);
-  const parkFloor = mesh(new THREE.CircleGeometry(PARK.radius, 64), new THREE.MeshStandardMaterial({ color: 0xffffff, map: frostTexture(), roughness: 1 }), PARK.x, .024, PARK.z);
+  const parkFloor = mesh(new THREE.CircleGeometry(PARK.radius, 64), new THREE.MeshStandardMaterial({ color: 0xb1c6e3, map: frostTexture(), roughness: 1 }), PARK.x, .024, PARK.z);
   parkFloor.rotation.x = -Math.PI / 2; parkFloor.name = 'christmas-park';
   paved(new THREE.RingGeometry(5.2, 6.4, 64), new THREE.Vector3(PARK.x, .038, PARK.z), new THREE.Euler(-Math.PI / 2, 0, 0));
   paved(new THREE.PlaneGeometry(1.8, 19), new THREE.Vector3(PARK.x, .04, PARK.z), new THREE.Euler(-Math.PI / 2, 0, 0));

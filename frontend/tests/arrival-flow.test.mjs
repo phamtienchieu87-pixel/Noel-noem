@@ -65,6 +65,28 @@ test('root opens the shared square, tree compose sends selected decoration and i
   } finally { clearInterval(app.timer); clearTimeout(app.noticeTimer); dom.window.close(); globalThis.fetch = originalFetch; }
 });
 
+test('flight accepts diagonal analog input plus boost, and keyboard with panel closed', () => {
+  const dom = new JSDOM(html);
+  Object.assign(globalThis, { window: dom.window, document: dom.window.document });
+  const state = { cameraMode: 'third', keys: { left: false, right: false, up: false, down: false, boost: false } };
+  const input = bindFlightControls({ state, renderer: { domElement: document.createElement('canvas') } });
+  const stick = document.getElementById('flight-joystick'), boost = document.getElementById('ctrl-boost');
+  stick.getBoundingClientRect = () => ({ left: 0, top: 0, width: 112, height: 112 });
+  stick.setPointerCapture = boost.setPointerCapture = () => {};
+  stick.hasPointerCapture = () => false;
+  const press = (element, pointerId) => element.dispatchEvent(Object.assign(new window.Event('pointerdown'),
+    { pointerId, button: 0, clientX: 70, clientY: 42 }));
+  document.getElementById('flight-controls-toggle').click();
+  press(stick, 1); press(boost, 2);
+  assert(input.axes().turn < 0 && input.axes().climb > 0 && input.axes().climb < .7);
+  assert(state.keys.boost);
+  document.getElementById('flight-controls-toggle').click();
+  assert.deepEqual(input.axes(), { turn: 0, climb: 0 }); assert(!state.keys.boost);
+  for (const code of ['KeyA','KeyW','Space']) window.dispatchEvent(new window.KeyboardEvent('keydown', { code }));
+  assert.deepEqual(input.axes(), { turn: 1, climb: 1 }); assert(state.keys.boost);
+  dom.window.close();
+});
+
 test('walking can click the tree but dragging does not compose, and Santa click enters third person', () => {
   const dom = new JSDOM(html); Object.assign(globalThis, { window: dom.window, document: dom.window.document });
   const canvas = document.createElement('canvas'); canvas.getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 600 });

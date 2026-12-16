@@ -10,7 +10,7 @@ Website công khai: **[noel-19i.pages.dev](https://noel-19i.pages.dev)**. Web/AP
 2. Những lần sau tự vào quảng trường bằng trang phục đã lưu. **Trang phục** trong bảng điều khiển cho phép đổi đồ hoặc tên.
 3. Bấm **cây thông lớn** ở quảng trường để viết lời chúc, chọn một trong sáu món trang trí và bấm **Gửi & treo lên cây**. Món trang trí tự xuất hiện trên cây; không cần kéo thả. Lời chúc trên cây chung được **công khai**, tối đa 500 ký tự, 500 lời chúc mỗi cây.
 4. Trong hộp gửi có **Đọc lời chúc** và **Chia sẻ cây**. Những người khác đang mở cùng cây nhận cập nhật khoảng mỗi 15 giây.
-5. Bấm **Ông già Noel đang bay trên trời** để hóa thân và lái xe trượt tuyết. Thanh nút gọn phía dưới có **Góc nhìn** (mở lựa chọn camera), **Ném quà**, **Hạ cánh**, **Trang phục** và **Lái xe** (mở nút cảm ứng). Các bảng chọn mặc định đóng; hướng dẫn phím nằm trong **?**. Hạ cánh để đi bộ trong hình dạng Ông già Noel; Trang phục để trở lại chính mình.
+5. Nhấn **E** hoặc bấm **Ông già Noel đang bay trên trời** để hóa thân và lái xe trượt tuyết. Thanh nút gọn phía dưới có **Góc nhìn** (mở lựa chọn camera), **Ném quà**, **Hạ cánh**, **Trang phục** và **Lái xe** (mở nút cảm ứng). Các bảng chọn mặc định đóng; hướng dẫn phím nằm trong **?**. Hạ cánh để đi bộ trong hình dạng Ông già Noel; Trang phục để trở lại chính mình.
 6. Nút **?** ở góc phải mở hướng dẫn ngắn. Không còn các bảng hướng dẫn lớn che quảng trường.
 
 Tên, bộ đồ và điểm giao quà được nhớ bằng `localStorage` trên cùng trình duyệt và địa chỉ website. Mở lại web sẽ bắt đầu ở quảng trường. Xóa dữ liệu website, đổi trình duyệt hoặc đổi địa chỉ sẽ mất dữ liệu thiết bị; lời chúc đã gửi vẫn ở backend. Di chuyển và điểm giao quà hiện là chế độ một người, chưa đồng bộ giữa thiết bị.
@@ -231,9 +231,9 @@ Giữ hai Terminal mở khi sử dụng; nhấn **Ctrl+C** trong từng Terminal
 
 ## Điều khiển
 
-- **Đi bộ:** WASD / mũi tên hoặc nút cảm ứng; Shift để chạy. Kéo để xoay camera, cuộn / chụm để gần xa. Camera ngước lên trời được.
+- **Đi bộ:** WASD, mũi tên hoặc cần tròn. Giữ Shift để chạy, Space để nhảy, giữ C để ngồi thấp. Trên màn hình cảm ứng, chạm Nhảy hoặc giữ Ngồi. Dùng I/J/K/L hoặc kéo để nhìn quanh, cuộn hoặc chụm để phóng to thu nhỏ.
 - **Tham quan:** các nút Quảng trường / Tới hồ / Công viên để đi nhanh. Thị trấn có 106 nhà, hồ với cầu gỗ và công viên. Nhà, cột đèn và mặt hồ có va chạm.
-- **Bay khi là Ông già Noel:** W/S lên xuống, A/D rẽ, Space tăng tốc. Phím 1 / 3 đổi góc nhìn; kéo để nhìn quanh. Tự do / Esc trở về ngắm cây.
+- **Bay khi là Ông già Noel:** E để lên xe hoặc hạ cánh. W/S lên xuống, A/D rẽ, Space tăng tốc. Phím 1 / 3 đổi góc nhìn, I/J/K/L nhìn quanh. Trên điện thoại, mở Lái xe để kéo cần tròn và giữ Tăng tốc. Tự do / Esc trở về ngắm cây.
 - **Giao quà:** chỉ Ông già Noel dùng F hoặc Ném quà. Hướng về ống khói trong tầm để được hỗ trợ quỹ đạo. Mỗi nhà tính điểm một lần khi quà đi qua ống khói, tối đa 106/106.
 
 ## Cấu trúc thư mục

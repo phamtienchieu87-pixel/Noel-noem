@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { createHumanoid } from './humanoid.js?v=town-final106';
+import { createHumanoid } from './humanoid.js?v=valley-1';
 
 // Mọi mô hình cùng hướng về +X; điểm mắt cũng nằm trong hệ tọa độ này.
 export function createSantaSleighEnsemble() {
